@@ -1,0 +1,950 @@
+// =============================================================================
+// Pumita CEX 7-factor strip-plot DOE (26-0207) - POROS only - analysis scripts for JMP 19
+// Companion to: 26-0207_GPS_MST_7factor_DOE_Pumita_CEX_Chromatography_memo - POROS - draft2 (fully reduced models)
+// Generated 2026-10-22 by analysis_python\make_jsl_resin_v2.py
+// Models: every non-significant term (main effects and end-UV included) removed at alpha 0.05 with effect heredity;
+//         the AKTA system stays in every model as the random sub-plot block and as a fixed term only where significant.
+//
+// What this script does:
+//   0. opens the study data table 'Pumita CEX DOE study design - updated 2.jmp' (left untouched), copies the
+//      POROS rows into a new table 'Pumita CEX DOE study design - POROS draft 2', removes every table script from
+//      the copy except 'DOE Dialog' and saves the copy in the POROS folder;
+//   1. makes sure the Coding properties (actual end-collection UV 800-2000, actual Buffer B pH 5.6-6.0) and the
+//      column 'Log Pool_volume (CV)' are present;
+//   2. saves 'Combined reduced models - joint profiler' (second table script, after 'DOE Dialog'): one Fit Group of the
+//      five reduced mixed models (HMW, pool volume, yield, pool pH, conductivity) with a joint prediction profiler (95 % confidence bands, desirability from the response
+//      limits of the data table), followed by the individual reports in the same window;
+//   3. saves three Fit Model scripts per response to the new table (red triangle on the table panel):
+//        'Starting model - <response>'   the reduced model from the full 60-run study (both resins), with the resin terms removed.
+//                                        The full second-order model cannot be fitted within one resin (29 run-level parameters
+//                                        for 30 runs), and a term that was not significant with 60 runs will not become
+//                                        significant with 30, so the 60-run reduced model is the starting point.
+//        'Reduced model - <response>'    the starting model after backward elimination within the resin (alpha 0.05, effect
+//                                        heredity): the mixed models in the memo tables (REML, Kenward-Roger). The three
+//                                        attribute scripts open with a prediction profiler (95 % CI shown).
+//        'Reduced model - <response> (fixed effects only, ANOVA)'
+//                                        the same fixed terms fitted by ordinary least squares without the random strip-plot
+//                                        terms, so that the Analysis of Variance table and the R-square of the fixed effects
+//                                        alone are available (greyed out in a mixed model). Its F tests treat the cuts of a run
+//                                        as independent and are for reference only; the memo p-values are the mixed-model ones.
+//   4. saves 'Profiler - HMW, pool volume, yield, pool pH': fits the three reduced mixed models invisibly, saves their
+//      prediction formulas, adds the 95 % mean confidence limits as explicit formulas (JMP cannot save limit formulas from a
+//      REML fit: standard error = Sqrt(x' V x) with the Kenward-Roger covariance of the coded estimates, t on the Kenward-Roger
+//      df of the set-point prediction; pool volume back-transformed to CV), writes the pool pH model as
+//      an explicit formula and opens one profiler with, in this order: predicted HMW, its upper 95 % limit, predicted pool
+//      volume, its upper 95 % limit, predicted yield, its lower 95 % limit, and predicted pool pH. Desirability functions
+//      sit on the three quantities of the memo's pass criterion (upper limit of HMW < 1.3 %, upper limit of pool volume
+//      < 6.5 CV, mean yield > 75 %). The profiler opens at the memo's set point; the Buffer B pH axis runs from 5.2 to 6.0,
+//      below 5.6 the models are extrapolated (if the axis stops at 5.6, Alt-click the pH factor and set Minimum Setting).
+//      Confidence bands cannot be drawn on saved formula columns in Graph > Profiler: the limit rows are the bands, and the
+//      'Reduced model' scripts show the bands on the single-response profilers.
+//      Pool responses use all 88 POROS rows with Whole Plots (the two packings), Subplots and Run ID as random effects.
+//      Run-level responses use one row per run (End Collection UV = 2000) without Run ID and without UV terms.
+//   The mixed-model scripts keep the intercept and use REML with variance components bounded at zero: NoBounds(0) is the
+//   JSL argument for the launch-window checkbox 'Unbounded Variance Components' (ticked by default in JMP; the memo
+//   models are bounded, so check after running that the checkbox is unticked).
+//   Estimates are coded (-1..+1 over each Coding range; AKTA 5 = +1); standard errors and DFDen are Kenward-Roger.
+// =============================================================================
+Names Default To Here(1);
+resinName = "POROS";
+srcName = "Pumita CEX DOE study design - updated 2";
+newName = "Pumita CEX DOE study design - " || resinName || " draft 2";
+expDir = "C:/Users/atindame/OneDrive - Bristol Myers Squibb/Documents/Ongoing_projects/DOE/26-0207 Analysis 7 factor DOE for Pumita CEX chromatography/Experimental data/";
+outDir = expDir || resinName || "/";
+
+// --- 0. Source table (not modified) and the resin subset ------------------------------
+src = Empty();
+Try(src = Data Table(srcName));
+If(Is Empty(src), Try(src = Open(expDir || srcName || ".jmp")));
+If(Is Empty(src), Try(src = Open(Get Default Directory() || srcName || ".jmp")));
+If(Is Empty(src), src = Open(Pick File("Select " || srcName || ".jmp", "", {"JMP data tables|jmp", "All files|*"})));
+Try(Close(Data Table(newName), No Save));   // start clean if an old copy is open
+rowsKeep = src << Get Rows Where(:resin == resinName);
+dt = src << Subset(Rows(rowsKeep), Selected Columns Only(0), Output Table Name(newName));
+For Each({nm}, dt << Get Table Script Names, If(nm != "DOE Dialog", dt << Delete Table Property(nm)));
+Close(src, No Save);
+
+// --- 1. Column properties and the log column ----------------------------------------------
+Column(dt, "End_Collection_UV_actual (mAU)") << Set Property("Coding", {800, 2000});
+Column(dt, "BufferB_pH_actual") << Set Property("Coding", {5.6, 6});
+Try(Column(dt, "Log Pool_volume (CV)"),
+	dt << New Column("Log Pool_volume (CV)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(Log(:"Pool_volume (CV)"n)))
+);
+
+// --- 2. Combined script: the five reduced mixed models (HMW, pool volume, yield, pool pH, conductivity) in one Fit Group with a joint profiler --------------------
+// Same fixed and random terms as the corresponding 'Reduced model' scripts below (gradient pH drift and OD ratio omitted: no significant effects) (pool responses: all rows, Run ID random;
+// run-level responses: one row per run through the Where clause). Pool volume is shown on its modelled log scale.
+// The joint profiler draws the 95 % confidence bands of each mixed model; a factor absent from a model is flat for that response.
+Try(dt << Delete Table Property("Combined reduced models - joint profiler"));
+dt << New Script("Combined reduced models - joint profiler",
+	Fit Group(
+		Fit Model(
+			Y(:"Pool HMW (%)"n),
+			Effects(
+				:"Whole Plots"n & Random,
+				:Subplots & Random,
+				:"Run ID"n & Random,
+				:"gradient_start (%)"n,
+				:"gradient_slope (%/CV)"n,
+				:"protein_load (g/Lresin)"n,
+				:BufferB_pH_actual,
+				:"BufferB_PB_concentration (mM)"n,
+				:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+				:"End_Collection_UV_actual (mAU)"n,
+				:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+				:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+				:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+				:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+			),
+			Personality("Standard Least Squares"),
+			Method("REML"),
+			NoBounds(0),
+			Emphasis("Minimal Report"),
+			Run(:"Pool HMW (%)"n << {Summary of Fit(1), Parameter Estimates(1), Plot Actual by Predicted(0),
+				Plot Residual by Predicted(0), Plot Effect Leverage(0)})
+		),
+		Fit Model(
+			Y(:"Log Pool_volume (CV)"n),
+			Effects(
+				:"Whole Plots"n & Random,
+				:Subplots & Random,
+				:"Run ID"n & Random,
+				:"gradient_slope (%/CV)"n,
+				:"protein_load (g/Lresin)"n,
+				:BufferB_pH_actual,
+				:"BufferB_PB_concentration (mM)"n,
+				:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+				:"End_Collection_UV_actual (mAU)"n,
+				:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+				:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+				:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+			),
+			Personality("Standard Least Squares"),
+			Method("REML"),
+			NoBounds(0),
+			Emphasis("Minimal Report"),
+			Run(:"Log Pool_volume (CV)"n << {Summary of Fit(1), Parameter Estimates(1), Plot Actual by Predicted(0),
+				Plot Residual by Predicted(0), Plot Effect Leverage(0)})
+		),
+		Fit Model(
+			Y(:"Step_yield (%)"n),
+			Effects(
+				:"Whole Plots"n & Random,
+				:Subplots & Random,
+				:"Run ID"n & Random,
+				:"gradient_slope (%/CV)"n,
+				:"protein_load (g/Lresin)"n,
+				:BufferB_pH_actual,
+				:"BufferB_PB_concentration (mM)"n,
+				:"residence_time (min)"n,
+				:AKTA_system,
+				:"protein_load (g/Lresin)"n * :"protein_load (g/Lresin)"n,
+				:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+				:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+				:"residence_time (min)"n * :AKTA_system,
+				:"End_Collection_UV_actual (mAU)"n,
+				:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+				:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+				:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+			),
+			Personality("Standard Least Squares"),
+			Method("REML"),
+			NoBounds(0),
+			Emphasis("Minimal Report"),
+			Run(:"Step_yield (%)"n << {Summary of Fit(1), Parameter Estimates(1), Plot Actual by Predicted(0),
+				Plot Residual by Predicted(0), Plot Effect Leverage(0)})
+		),
+		Fit Model(
+			Y(:Fraction_1_pH),
+			Effects(
+				:"Whole Plots"n & Random,
+				:Subplots & Random,
+				:"gradient_slope (%/CV)"n,
+				:"protein_load (g/Lresin)"n,
+				:BufferB_pH_actual,
+				:"BufferB_PB_concentration (mM)"n,
+				:"protein_load (g/Lresin)"n * :"BufferB_PB_concentration (mM)"n,
+				:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n
+			),
+			Personality("Standard Least Squares"),
+			Method("REML"),
+			NoBounds(0),
+			Emphasis("Minimal Report"),
+			Where(:"End Collection UV(mAU)"n == 2000),
+			Run(:Fraction_1_pH << {Summary of Fit(1), Parameter Estimates(1), Plot Actual by Predicted(0),
+				Plot Residual by Predicted(0), Plot Effect Leverage(0)})
+		),
+		Fit Model(
+			Y(:"Fraction_1_conductivity (mS/cm)"n),
+			Effects(
+				:"Whole Plots"n & Random,
+				:Subplots & Random,
+				:"gradient_start (%)"n,
+				:"gradient_slope (%/CV)"n,
+				:"protein_load (g/Lresin)"n,
+				:BufferB_pH_actual
+			),
+			Personality("Standard Least Squares"),
+			Method("REML"),
+			NoBounds(0),
+			Emphasis("Minimal Report"),
+			Where(:"End Collection UV(mAU)"n == 2000),
+			Run(:"Fraction_1_conductivity (mS/cm)"n << {Summary of Fit(1), Parameter Estimates(1), Plot Actual by Predicted(0),
+				Plot Residual by Predicted(0), Plot Effect Leverage(0)})
+		),
+		<<{Profiler(1, Confidence Intervals(1), Desirability Functions(1),
+			Term Value(
+				:"gradient_start (%)"n(10, Lock(0), Show(1)),
+				:"gradient_slope (%/CV)"n(6, Lock(0), Show(1)),
+				:"protein_load (g/Lresin)"n(60, Lock(0), Show(1)),
+				:BufferB_pH_actual(5.8, Min(5.2), Max(6), Lock(0), Show(1)),
+				:"BufferB_PB_concentration (mM)"n(225, Lock(0), Show(1)),
+				:"residence_time (min)"n(4, Lock(0), Show(1)),
+				:AKTA_system("AKTA 5", Lock(0), Show(1)),
+				:"End_Collection_UV_actual (mAU)"n(2000, Lock(0), Show(1))
+			)
+		)}
+	)
+);
+
+// --- 3. Fit Model scripts: starting model, reduced model, reduced model with fixed effects only ----------------
+// Pool HMW: starting model (60-run reduced model without resin terms) 18 terms + intercept; fully reduced model 11 terms + intercept
+Try(dt << Delete Table Property("Starting model - Pool HMW"));
+dt << New Script("Starting model - Pool HMW",
+	Fit Model(
+		Y(:"Pool HMW (%)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"gradient_slope (%/CV)"n * :"gradient_slope (%/CV)"n,
+			:"gradient_slope (%/CV)"n * :BufferB_pH_actual,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_start (%)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+			:"BufferB_PB_concentration (mM)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"residence_time (min)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Pool HMW"));
+dt << New Script("Reduced model - Pool HMW",
+	Fit Model(
+		Y(:"Pool HMW (%)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run(Profiler(1, Confidence Intervals(1), Desirability Functions(0)))
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Pool HMW (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Pool HMW (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:"Pool HMW (%)"n),
+		Effects(
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// Log Pool_volume: starting model (60-run reduced model without resin terms) 13 terms + intercept; fully reduced model 9 terms + intercept
+Try(dt << Delete Table Property("Starting model - Log Pool_volume"));
+dt << New Script("Starting model - Log Pool_volume",
+	Fit Model(
+		Y(:"Log Pool_volume (CV)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+			:"BufferB_PB_concentration (mM)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Log Pool_volume"));
+dt << New Script("Reduced model - Log Pool_volume",
+	Fit Model(
+		Y(:"Log Pool_volume (CV)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run(Profiler(1, Confidence Intervals(1), Desirability Functions(0)))
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Log Pool_volume (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Log Pool_volume (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:"Log Pool_volume (CV)"n),
+		Effects(
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// Step_yield: starting model (60-run reduced model without resin terms) 16 terms + intercept; fully reduced model 14 terms + intercept
+Try(dt << Delete Table Property("Starting model - Step_yield"));
+dt << New Script("Starting model - Step_yield",
+	Fit Model(
+		Y(:"Step_yield (%)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"protein_load (g/Lresin)"n * :"protein_load (g/Lresin)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n * :AKTA_system,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+			:"BufferB_PB_concentration (mM)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Step_yield"));
+dt << New Script("Reduced model - Step_yield",
+	Fit Model(
+		Y(:"Step_yield (%)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"protein_load (g/Lresin)"n * :"protein_load (g/Lresin)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n * :AKTA_system,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run(Profiler(1, Confidence Intervals(1), Desirability Functions(0)))
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Step_yield (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Step_yield (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:"Step_yield (%)"n),
+		Effects(
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"protein_load (g/Lresin)"n * :"protein_load (g/Lresin)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n * :AKTA_system,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// Fraction_1_pH: starting model (60-run reduced model without resin terms) 13 terms + intercept; fully reduced model 6 terms + intercept
+Try(dt << Delete Table Property("Starting model - Fraction_1_pH"));
+dt << New Script("Starting model - Fraction_1_pH",
+	Fit Model(
+		Y(:Fraction_1_pH),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"protein_load (g/Lresin)"n * :"protein_load (g/Lresin)"n,
+			:"BufferB_PB_concentration (mM)"n * :"BufferB_PB_concentration (mM)"n,
+			:"gradient_slope (%/CV)"n * :BufferB_pH_actual,
+			:"protein_load (g/Lresin)"n * :"BufferB_PB_concentration (mM)"n,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :AKTA_system
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Fraction_1_pH"));
+dt << New Script("Reduced model - Fraction_1_pH",
+	Fit Model(
+		Y(:Fraction_1_pH),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :"BufferB_PB_concentration (mM)"n,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Fraction_1_pH (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Fraction_1_pH (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:Fraction_1_pH),
+		Effects(
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :"BufferB_PB_concentration (mM)"n,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// Fraction_1_conductivity: starting model (60-run reduced model without resin terms) 7 terms + intercept; fully reduced model 4 terms + intercept
+Try(dt << Delete Table Property("Starting model - Fraction_1_conductivity"));
+dt << New Script("Starting model - Fraction_1_conductivity",
+	Fit Model(
+		Y(:"Fraction_1_conductivity (mS/cm)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Fraction_1_conductivity"));
+dt << New Script("Reduced model - Fraction_1_conductivity",
+	Fit Model(
+		Y(:"Fraction_1_conductivity (mS/cm)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Fraction_1_conductivity (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Fraction_1_conductivity (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:"Fraction_1_conductivity (mS/cm)"n),
+		Effects(
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// Gradient_pH_drift: starting model (60-run reduced model without resin terms) 19 terms + intercept; fully reduced model 12 terms + intercept
+Try(dt << Delete Table Property("Starting model - Gradient_pH_drift"));
+dt << New Script("Starting model - Gradient_pH_drift",
+	Fit Model(
+		Y(:Gradient_pH_drift),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"gradient_start (%)"n * :"gradient_start (%)"n,
+			:BufferB_pH_actual * :BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n * :"BufferB_PB_concentration (mM)"n,
+			:"gradient_start (%)"n * :"protein_load (g/Lresin)"n,
+			:"gradient_slope (%/CV)"n * :"protein_load (g/Lresin)"n,
+			:"gradient_slope (%/CV)"n * :"residence_time (min)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"protein_load (g/Lresin)"n * :"residence_time (min)"n,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+			:BufferB_pH_actual * :AKTA_system,
+			:"BufferB_PB_concentration (mM)"n * :AKTA_system,
+			:"residence_time (min)"n * :AKTA_system
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Gradient_pH_drift"));
+dt << New Script("Reduced model - Gradient_pH_drift",
+	Fit Model(
+		Y(:Gradient_pH_drift),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"gradient_start (%)"n * :"protein_load (g/Lresin)"n,
+			:"gradient_slope (%/CV)"n * :"protein_load (g/Lresin)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n * :AKTA_system,
+			:"residence_time (min)"n * :AKTA_system
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Gradient_pH_drift (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Gradient_pH_drift (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:Gradient_pH_drift),
+		Effects(
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"gradient_start (%)"n * :"protein_load (g/Lresin)"n,
+			:"gradient_slope (%/CV)"n * :"protein_load (g/Lresin)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n * :AKTA_system,
+			:"residence_time (min)"n * :AKTA_system
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Where(:"End Collection UV(mAU)"n == 2000),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// Peak_collection_OD_ratio: starting model (60-run reduced model without resin terms) 10 terms + intercept; fully reduced model 4 terms + intercept
+Try(dt << Delete Table Property("Starting model - Peak_collection_OD_ratio"));
+dt << New Script("Starting model - Peak_collection_OD_ratio",
+	Fit Model(
+		Y(:Peak_collection_OD_ratio),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"BufferB_PB_concentration (mM)"n * :"BufferB_PB_concentration (mM)"n,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Peak_collection_OD_ratio"));
+dt << New Script("Reduced model - Peak_collection_OD_ratio",
+	Fit Model(
+		Y(:Peak_collection_OD_ratio),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"BufferB_PB_concentration (mM)"n,
+			:"BufferB_PB_concentration (mM)"n * :"BufferB_PB_concentration (mM)"n,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	)
+);
+
+Try(dt << Delete Table Property("Reduced model - Peak_collection_OD_ratio (fixed effects only, ANOVA)"));
+dt << New Script("Reduced model - Peak_collection_OD_ratio (fixed effects only, ANOVA)",
+	Fit Model(
+		Y(:Peak_collection_OD_ratio),
+		Effects(
+			:"BufferB_PB_concentration (mM)"n,
+			:"BufferB_PB_concentration (mM)"n * :"BufferB_PB_concentration (mM)"n,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Emphasis("Minimal Report"),
+		Run(Analysis of Variance(1))
+	)
+);
+
+// --- 4. Joint profiler on the three reduced models plus pool pH ---------------------------------------
+Try(dt << Delete Table Property("Profiler - HMW, pool volume, yield, pool pH"));
+dt << New Script("Profiler - HMW, pool volume, yield, pool pH",
+	Names Default To Here(1);
+	dt = Current Data Table();
+	// close open profiler reports first: JMP will not delete a formula column that an open profiler uses
+	Try(For Each({wnd}, Get Window List(), Try(If(Contains(wnd << Get Window Title, "Profiler"), wnd << Close Window))));
+	For Each({c}, {"Pred Formula Pool HMW (%)", "Pred Formula Log Pool_volume (CV)", "Pred Formula Step_yield (%)", "Pred Pool_volume (CV)",
+			"Lower 95% Mean Pool HMW (%)", "Upper 95% Mean Pool HMW (%)", "Lower 95% Mean Log Pool_volume (CV)", "Upper 95% Mean Log Pool_volume (CV)",
+			"Lower 95% Mean Step_yield (%)", "Upper 95% Mean Step_yield (%)", "Pred Pool_volume (CV) lower 95%", "Pred Pool_volume (CV) upper 95%",
+			"StdErr Mean Pool HMW (%)", "StdErr Mean Log Pool_volume (CV)", "StdErr Mean Step_yield (%)", "Pred Fraction_1_pH"},
+		Try(dt << Delete Columns(c)));
+	// JMP cannot save confidence limit formulas from a REML fit, so the limits are written out: the standard error of the predicted
+	// mean is Sqrt(x' V x) with V the Kenward-Roger covariance of the coded estimates (the fit of the memo tables), and the t quantile
+	// is taken on the Kenward-Roger df of the set-point prediction, so the limits equal Table A 4 at the set point and are a close
+	// approximation elsewhere (the df of a prediction varies a little across the factor space).
+	fitHMW = Fit Model(
+		Invisible,
+		Y(:"Pool HMW (%)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_start (%)"n,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n,
+			:"End_Collection_UV_actual (mAU)"n * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	);
+	nb = N Cols(dt);
+	fitHMW << Prediction Formula;   // JMP appends the saved formula as the last column; name it by position
+	If(N Cols(dt) != nb + 1, Throw("Prediction Formula did not add a column for Pool HMW (%)"));
+	Column(dt, nb + 1) << Set Name("Pred Formula Pool HMW (%)");
+	Try(fitHMW << Close Window);
+	dt << New Column("StdErr Mean Pool HMW (%)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(Local({x},
+			x = 1 || ((:"gradient_start (%)"n - 20) / 10) || ((:"gradient_slope (%/CV)"n - 4) / 2) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) || ((:BufferB_pH_actual - 5.8) / 0.2) || ((:"BufferB_PB_concentration (mM)"n - 250) / 25) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:BufferB_pH_actual - 5.8) / 0.2) || ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"gradient_slope (%/CV)"n - 4) / 2) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:BufferB_pH_actual - 5.8) / 0.2) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600);
+			Sqrt((x * [0.00361263652299 7.6041725076e-05 4.51184559141e-05 9.49459208542e-05 -0.000406523899684 -7.1103487249e-05 -7.7135564177e-05 -6.45946464158e-06 8.25165095484e-06 -2.79540918394e-06 1.90953718321e-06 -0.000127647806543, 7.6041725076e-05 0.00268888793767 0.00019930205956 5.79404204014e-05 -0.000414549973979 -0.000488134989925 -0.000703783316669 6.22249080927e-07 -8.4458549693e-07 -2.9430312484e-07 -7.69484081202e-08 -3.73285915936e-07, 4.51184559142e-05 0.00019930205956 0.00307600285829 -0.000325428784067 -0.000297341481226 1.97800746331e-05 -0.000583937623806 -1.69982285688e-05 2.05779147074e-05 9.25847798276e-06 1.34325679764e-05 -2.55733090337e-05, 9.49459208542e-05 5.79404204014e-05 -0.000325428784067 0.0031640151321 0.000169628513079 0.00022083913719 -0.000139468063116 -1.04388830128e-05 1.27014048495e-05 1.57265792815e-05 9.99235615657e-06 -7.0272998139e-06, -0.000406523899684 -0.000414549973979 -0.000297341481226 0.000169628513079 0.00266870162715 0.000218539716184 0.000306994880716 -1.10163337725e-05 1.31749652127e-05 8.2791869957e-06 9.88282131122e-06 -1.31742484446e-05, -7.1103487249e-05 -0.000488134989925 1.97800746331e-05 0.00022083913719 0.000218539716184 0.00318731763191 0.000712292596251 -4.05811658101e-07 7.22504636141e-07 4.2811909138e-06 1.13219931661e-07 5.26260731978e-06, -7.7135564177e-05 -0.000703783316669 -0.000583937623806 -0.000139468063116 0.000306994880716 0.000712292596251 0.00415936639922 1.11912612936e-05 -1.35559791063e-05 -1.19535964928e-05 -9.99189797178e-06 1.14803537769e-05, -6.45946464158e-06 6.22249080927e-07 -1.69982285688e-05 -1.04388830128e-05 -1.10163337725e-05 -4.05811658102e-07 1.11912612936e-05 8.94130189764e-05 -2.79845014825e-05 -8.03920238165e-06 -2.90405025772e-05 2.97011579036e-05, 8.25165095484e-06 -8.4458549693e-07 2.05779147074e-05 1.27014048495e-05 1.31749652127e-05 7.22504636142e-07 -1.35559791063e-05 -2.79845014825e-05 0.000122317516955 1.41013198789e-05 1.89234833615e-05 -3.66241895617e-05, -2.79540918394e-06 -2.9430312484e-07 9.25847798276e-06 1.57265792815e-05 8.2791869957e-06 4.2811909138e-06 -1.19535964928e-05 -8.03920238165e-06 1.41013198789e-05 0.000114824768289 9.24682876825e-06 -7.71124348853e-06, 1.90953718322e-06 -7.694840812e-08 1.34325679764e-05 9.99235615657e-06 9.88282131122e-06 1.13219931662e-07 -9.99189797178e-06 -2.90405025772e-05 1.89234833615e-05 9.24682876825e-06 9.37667216426e-05 -1.87906687352e-05, -0.000127647806543 -3.73285915937e-07 -2.55733090337e-05 -7.02729981391e-06 -1.31742484446e-05 5.26260731978e-06 1.14803537769e-05 2.97011579036e-05 -3.66241895617e-05 -7.71124348853e-06 -1.87906687352e-05 0.000221600917058] * x`)[1])
+		)));
+	// t(0.975, 8.4 Kenward-Roger df at the set point) = 2.2876
+	dt << New Column("Lower 95% Mean Pool HMW (%)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(:"Pred Formula Pool HMW (%)"n - 2.287650 * :"StdErr Mean Pool HMW (%)"n));
+	dt << New Column("Upper 95% Mean Pool HMW (%)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(:"Pred Formula Pool HMW (%)"n + 2.287650 * :"StdErr Mean Pool HMW (%)"n));
+	fitPoolCV = Fit Model(
+		Invisible,
+		Y(:"Log Pool_volume (CV)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	);
+	nb = N Cols(dt);
+	fitPoolCV << Prediction Formula;   // JMP appends the saved formula as the last column; name it by position
+	If(N Cols(dt) != nb + 1, Throw("Prediction Formula did not add a column for Log Pool_volume (CV)"));
+	Column(dt, nb + 1) << Set Name("Pred Formula Log Pool_volume (CV)");
+	Try(fitPoolCV << Close Window);
+	dt << New Column("StdErr Mean Log Pool_volume (CV)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(Local({x},
+			x = 1 || ((:"gradient_slope (%/CV)"n - 4) / 2) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) || ((:BufferB_pH_actual - 5.8) / 0.2) || ((:"BufferB_PB_concentration (mM)"n - 250) / 25) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:BufferB_pH_actual - 5.8) / 0.2) || ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"gradient_slope (%/CV)"n - 4) / 2) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:BufferB_pH_actual - 5.8) / 0.2) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600);
+			Sqrt((x * [0.000951353014469 1.26438876297e-05 2.88854580582e-05 -0.000165258210762 -2.76774934022e-05 -2.12419281032e-05 7.46321489222e-06 -9.00458645004e-06 -5.11962915082e-06 -6.24548970032e-06, 1.26438876297e-05 0.0012805013868 -0.000192716976287 -0.000144454779967 -4.9100020448e-05 -0.000283104297432 -9.33340644087e-06 1.12198576184e-05 5.14870411663e-06 7.74020802789e-06, 2.88854580582e-05 -0.000192716976287 0.00131370358592 0.000112281794202 0.000152095714383 8.19809886621e-06 -6.88003607088e-06 8.38297281923e-06 1.1515064817e-05 6.76580705462e-06, -0.000165258210762 -0.000144454779967 0.000112281794202 0.00106078500469 9.59368314569e-05 0.000111746873286 -6.57817878738e-06 7.82978127614e-06 5.91273775482e-06 6.26321480832e-06, -2.76774934022e-05 -4.9100020448e-05 0.000152095714383 9.59368314569e-05 0.00129868868269 0.000301747637678 -8.20215552998e-07 1.19176735849e-06 3.77120344722e-06 4.36118818264e-07, -2.12419281032e-05 -0.000283104297432 8.19809886621e-06 0.000111746873286 0.000301747637678 0.00165113920884 6.69055459506e-06 -8.06777501079e-06 -7.43882532958e-06 -6.19483089779e-06, 7.46321489222e-06 -9.33340644087e-06 -6.88003607088e-06 -6.57817878738e-06 -8.20215552998e-07 6.69055459506e-06 6.00056996137e-05 -1.61724776743e-05 -4.89120579338e-06 -1.86013266881e-05, -9.00458645004e-06 1.12198576184e-05 8.38297281923e-06 7.82978127613e-06 1.19176735849e-06 -8.06777501079e-06 -1.61724776743e-05 8.16608722588e-05 8.97713745695e-06 1.10713931829e-05, -5.11962915082e-06 5.14870411663e-06 1.1515064817e-05 5.91273775482e-06 3.77120344722e-06 -7.43882532957e-06 -4.89120579338e-06 8.97713745695e-06 8.04831189667e-05 6.00449873033e-06, -6.24548970032e-06 7.74020802789e-06 6.76580705462e-06 6.26321480832e-06 4.36118818264e-07 -6.19483089779e-06 -1.86013266881e-05 1.10713931829e-05 6.00449873033e-06 6.47421513835e-05] * x`)[1])
+		)));
+	// t(0.975, 10.9 Kenward-Roger df at the set point) = 2.2024
+	dt << New Column("Lower 95% Mean Log Pool_volume (CV)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(:"Pred Formula Log Pool_volume (CV)"n - 2.202405 * :"StdErr Mean Log Pool_volume (CV)"n));
+	dt << New Column("Upper 95% Mean Log Pool_volume (CV)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(:"Pred Formula Log Pool_volume (CV)"n + 2.202405 * :"StdErr Mean Log Pool_volume (CV)"n));
+	fitYield = Fit Model(
+		Invisible,
+		Y(:"Step_yield (%)"n),
+		Effects(
+			:"Whole Plots"n & Random,
+			:Subplots & Random,
+			:"Run ID"n & Random,
+			:"gradient_slope (%/CV)"n,
+			:"protein_load (g/Lresin)"n,
+			:BufferB_pH_actual,
+			:"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n,
+			:AKTA_system,
+			:"protein_load (g/Lresin)"n * :"protein_load (g/Lresin)"n,
+			:"protein_load (g/Lresin)"n * :BufferB_pH_actual,
+			:BufferB_pH_actual * :"BufferB_PB_concentration (mM)"n,
+			:"residence_time (min)"n * :AKTA_system,
+			:"End_Collection_UV_actual (mAU)"n,
+			:"gradient_slope (%/CV)"n * :"End_Collection_UV_actual (mAU)"n,
+			:"protein_load (g/Lresin)"n * :"End_Collection_UV_actual (mAU)"n,
+			:BufferB_pH_actual * :"End_Collection_UV_actual (mAU)"n
+		),
+		Personality("Standard Least Squares"),
+		Method("REML"),
+		NoBounds(0),
+		Emphasis("Minimal Report"),
+		Run()
+	);
+	nb = N Cols(dt);
+	fitYield << Prediction Formula;   // JMP appends the saved formula as the last column; name it by position
+	If(N Cols(dt) != nb + 1, Throw("Prediction Formula did not add a column for Step_yield (%)"));
+	Column(dt, nb + 1) << Set Name("Pred Formula Step_yield (%)");
+	Try(fitYield << Close Window);
+	dt << New Column("StdErr Mean Step_yield (%)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(Local({x},
+			x = 1 || ((:"gradient_slope (%/CV)"n - 4) / 2) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) || ((:BufferB_pH_actual - 5.8) / 0.2) || ((:"BufferB_PB_concentration (mM)"n - 250) / 25) || ((:"residence_time (min)"n - 7) / 3) || Match(:AKTA_system, "AKTA 5", 1, "AKTA 6", -1, .) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:BufferB_pH_actual - 5.8) / 0.2) || ((:BufferB_pH_actual - 5.8) / 0.2) * ((:"BufferB_PB_concentration (mM)"n - 250) / 25) || ((:"residence_time (min)"n - 7) / 3) * Match(:AKTA_system, "AKTA 5", 1, "AKTA 6", -1, .) || ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"gradient_slope (%/CV)"n - 4) / 2) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600) || ((:BufferB_pH_actual - 5.8) / 0.2) * ((:"End_Collection_UV_actual (mAU)"n - 1400) / 600);
+			Sqrt((x * [1.87841663274 -0.0758620917657 0.0868980434209 -0.0916312313861 -0.0026411905882 -0.00760785927682 -0.145448266544 -0.763084100318 -0.024104352683 -0.104292503052 -0.156201465871 0.00197964512709 -0.00380086453771 0.00442719099497 0.00578926404282, -0.0758620917657 0.304942992261 0.00845733200627 -0.00949807450811 0.0514544482273 -0.0147652887286 -0.0247235305369 0.115159731947 -0.0689373454315 -0.0944718365027 -0.0601000059977 -0.0446066307606 0.0542587090998 0.0303212420601 0.0353189019561, 0.0868980434209 0.00845733200627 0.311204048507 0.0106383915169 -0.0162270329013 0.0323966746586 -0.0994121154243 -0.0611911924305 -0.0709789959984 -0.00881840239863 -0.0924278120145 -0.0305407687153 0.0370723888013 0.0472095671708 0.0298666818183, -0.0916312313861 -0.00949807450811 0.0106383915169 0.23085314009 0.00252900914089 0.0105526596076 0.0170523113794 0.0486925627744 0.00224698375984 0.0231890261818 0.0423839527121 -0.0200794142221 0.0237770710194 0.0155559011746 0.0191601546284, -0.0026411905882 0.0514544482273 -0.0162270329013 0.00252900914089 0.324146370983 -0.060241046105 0.0346091611839 -0.0226362686217 0.0291211940685 -0.145240558614 -0.0227199090639 -0.0051849019108 0.00703378407736 0.0189729404915 0.00399530264924, -0.00760785927682 -0.0147652887286 0.0323966746586 0.0105526596076 -0.060241046105 0.277673346619 -0.065459113133 0.0611000053773 0.0288500321428 0.00878513416722 -0.0529037511745 0.00969197120202 -0.0114382876498 -0.00960959290769 -0.00984371730749, -0.145448266544 -0.0247235305369 -0.0994121154243 0.0170523113794 0.0346091611839 -0.065459113133 0.30730196979 0.0518578998064 0.0650634746896 0.0490937133316 0.0907396959513 0.00552652417733 -0.00707005650941 -0.0125499514267 -0.00460695627067, -0.763084100318 0.115159731947 -0.0611911924305 0.0486925627744 -0.0226362686217 0.0611000053773 0.0518578998064 1.05130517997 0.00788167089943 0.0966310728437 0.0856153874691 0.0314660918873 -0.0360870936078 -0.0239944955667 -0.0351638773362, -0.024104352683 -0.0689373454315 -0.0709789959984 0.00224698375984 0.0291211940685 0.0288500321428 0.0650634746896 0.00788167089943 0.372499026662 0.0226581291881 0.058452567669 0.0333285267262 -0.0405827034805 -0.0391307325991 -0.0295286985486, -0.104292503052 -0.0944718365027 -0.00881840239863 0.0231890261818 -0.145240558614 0.00878513416722 0.0490937133316 0.0966310728437 0.0226581291881 0.423561251499 0.168284993345 0.0192372639275 -0.0232287003085 -0.0287301485039 -0.0191548807156, -0.156201465871 -0.0601000059977 -0.0924278120145 0.0423839527121 -0.0227199090639 -0.0529037511745 0.0907396959513 0.0856153874691 0.058452567669 0.168284993345 0.349426380351 0.0277857774107 -0.0330804874721 -0.0216687684832 -0.0257517911954, 0.00197964512709 -0.0446066307606 -0.0305407687153 -0.0200794142221 -0.0051849019108 0.00969197120202 0.00552652417733 0.0314660918873 0.0333285267262 0.0192372639275 0.0277857774107 0.280225050818 -0.0707365361846 -0.0184255743058 -0.0832362950007, -0.00380086453771 0.0542587090998 0.0370723888013 0.0237770710194 0.00703378407736 -0.0114382876498 -0.00707005650941 -0.0360870936078 -0.0405827034805 -0.0232287003085 -0.0330804874721 -0.0707365361846 0.381175014628 0.0369947988113 0.0465038798119, 0.00442719099497 0.0303212420601 0.0472095671708 0.0155559011746 0.0189729404915 -0.00960959290769 -0.0125499514267 -0.0239944955667 -0.0391307325991 -0.0287301485039 -0.0216687684832 -0.0184255743058 0.0369947988113 0.377348632472 0.0234808662219, 0.00578926404282 0.0353189019561 0.0298666818183 0.0191601546284 0.00399530264924 -0.00984371730749 -0.00460695627067 -0.0351638773362 -0.0295286985486 -0.0191548807156 -0.0257517911954 -0.0832362950007 0.0465038798119 0.0234808662219 0.302522093006] * x`)[1])
+		)));
+	// t(0.975, 6.0 Kenward-Roger df at the set point) = 2.4471
+	dt << New Column("Lower 95% Mean Step_yield (%)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(:"Pred Formula Step_yield (%)"n - 2.447109 * :"StdErr Mean Step_yield (%)"n));
+	dt << New Column("Upper 95% Mean Step_yield (%)", Numeric, Continuous, Format("Fixed Dec", 10, 4),
+		Formula(:"Pred Formula Step_yield (%)"n + 2.447109 * :"StdErr Mean Step_yield (%)"n));
+	// back-transform the log pool volume prediction and its mean confidence limits to CV
+	dt << New Column("Pred Pool_volume (CV)", Numeric, Continuous, Format("Fixed Dec", 10, 2),
+		Formula(Exp(:"Pred Formula Log Pool_volume (CV)"n)));
+	dt << New Column("Pred Pool_volume (CV) lower 95%", Numeric, Continuous, Format("Fixed Dec", 10, 2),
+		Formula(Exp(:"Lower 95% Mean Log Pool_volume (CV)"n)));
+	dt << New Column("Pred Pool_volume (CV) upper 95%", Numeric, Continuous, Format("Fixed Dec", 10, 2),
+		Formula(Exp(:"Upper 95% Mean Log Pool_volume (CV)"n)));
+	// pool pH (Fraction_1_pH): reduced run-level model, coded estimates written out (same numbers as 'Reduced model - Fraction_1_pH')
+	dt << New Column("Pred Fraction_1_pH", Numeric, Continuous, Format("Fixed Dec", 10, 3),
+		Formula(
+			5.94926492
+			+ (-0.01756125) * ((:"gradient_slope (%/CV)"n - 4) / 2)
+			+ (0.01040271) * ((:"protein_load (g/Lresin)"n - 41.5) / 21.5)
+			+ (0.23061474) * ((:BufferB_pH_actual - 5.8) / 0.2)
+			+ (0.02066568) * ((:"BufferB_PB_concentration (mM)"n - 250) / 25)
+			+ (-0.01295223) * ((:"protein_load (g/Lresin)"n - 41.5) / 21.5) * ((:"BufferB_PB_concentration (mM)"n - 250) / 25)
+			+ (-0.01687436) * ((:BufferB_pH_actual - 5.8) / 0.2) * ((:"BufferB_PB_concentration (mM)"n - 250) / 25)
+		));
+	// desirability on the pass criterion of the memo: upper 95 % limit of HMW < 1.3 %, upper 95 % limit of pool volume < 6.5 CV, mean yield > 75 %
+	Column(dt, "Upper 95% Mean Pool HMW (%)") << Set Property("Response Limits", {Goal(Minimize), Lower(0.2, 0.9819), Middle(0.75, 0.5), Upper(1.3, 0.0181), Importance(1)});
+	Column(dt, "Pred Pool_volume (CV) upper 95%") << Set Property("Response Limits", {Goal(Minimize), Lower(2, 0.9819), Middle(4.25, 0.5), Upper(6.5, 0.0181), Importance(1)});
+	Column(dt, "Pred Formula Step_yield (%)") << Set Property("Response Limits", {Goal(Maximize), Lower(75, 0.0181), Middle(85, 0.5), Upper(95, 0.9819), Importance(1)});
+	// the predicted means, the lower yield limit and pool pH are shown without a desirability function
+	Try(Column(dt, "Pred Formula Pool HMW (%)") << Set Property("Response Limits", {Goal(None), Importance(0)}));
+	Try(Column(dt, "Pred Pool_volume (CV)") << Set Property("Response Limits", {Goal(None), Importance(0)}));
+	Try(Column(dt, "Lower 95% Mean Step_yield (%)") << Set Property("Response Limits", {Goal(None), Importance(0)}));
+	Try(Column(dt, "Pred Fraction_1_pH") << Set Property("Response Limits", {Goal(None), Importance(0)}));
+	prof = Profiler(
+		Y(:"Pred Formula Pool HMW (%)"n, :"Upper 95% Mean Pool HMW (%)"n,
+			:"Pred Pool_volume (CV)"n, :"Pred Pool_volume (CV) upper 95%"n,
+			:"Pred Formula Step_yield (%)"n, :"Lower 95% Mean Step_yield (%)"n,
+			:"Pred Fraction_1_pH"n),
+		Expand Intermediate Formulas(1),   // substitute the Pred/StdErr formulas so only the process factors appear as factors
+		Desirability Functions(1),
+		Term Value(
+		:"gradient_start (%)"n(10, Lock(0), Show(1)),
+		:"gradient_slope (%/CV)"n(6, Lock(0), Show(1)),
+		:"protein_load (g/Lresin)"n(60, Lock(0), Show(1)),
+		:BufferB_pH_actual(5.8, Min(5.2), Max(6), Lock(0), Show(1)),
+		:"BufferB_PB_concentration (mM)"n(225, Lock(0), Show(1)),
+		:"residence_time (min)"n(4, Lock(0), Show(1)),
+		:AKTA_system("AKTA 5", Lock(0), Show(1)),
+		:"End_Collection_UV_actual (mAU)"n(2000, Lock(0), Show(1))
+	)
+	);
+	// if the Buffer B pH axis still stops at 5.6, Alt-click (Option-click) the pH factor and set Minimum Setting to 5.2
+	Try(Report(prof)[Outline Box(1)] << Set Title("Prediction Profiler - HMW, pool volume, yield (each with its 95 % limit) and pool pH; Buffer B pH below 5.6 is extrapolated"));
+);
+
+// --- 5. Save the resin table in the resin folder ----------------------------------------------
+Try(Create Directory(outDir));
+dt << Save(outDir || newName || ".jmp");
+Write("\!NPumita CEX DOE: saved " || outDir || newName || ".jmp (" || Char(N Rows(dt)) || " rows) with the " || resinName || " analysis scripts.\!N");
+dt << Run Script("Profiler - HMW, pool volume, yield, pool pH");
