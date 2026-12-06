@@ -1,0 +1,402 @@
+---
+title: 'Session 4: ggplot'
+output: 
+  html_document: 
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: cosmo
+    highlight: tango
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# ggplot
+
+ggplot2 is an R package for producing visualizations of data. Unlike many graphics packages, ggplot2 uses a conceptual framework based on the grammar of graphics. This allows you to ‘speak’ a graph from composable elements, instead of being limited to a predefined set of charts.
+
+If you read a scientific paper and thought, “those plots look great!” there’s a good chance ggplot in R was used to create them. It’s one of the most commonly used tools for producing clean, professional graphics—like scatter plots, boxplots, and more.  
+
+
+More information about how to use ggplot2 can be found in the [book](https://ggplot2-book.org/), but here we will go through a brief overview of the plot components and some plot examples.
+
+![](ggplot_layers.png)
+
+Out of these components, ggplot2 needs at least the following three to produce a chart: data, a mapping, and a layer.
+
+## Data
+
+As the foundation of every graphic, ggplot2 uses data to construct a plot. The system works best if the data is provided in a tidy format, which briefly means a rectangular data frame structure where rows are observations and columns are variables.
+
+As the first step in many plots, you would pass the data to the ggplot() function, which stores the data to be used later by other parts of the plotting system. For example, if we intend to make a graphic about the mpg dataset, we would start as follows:
+
+```{r message=FALSE, warning=FALSE}
+library(readxl)
+library(ggplot2)
+
+df <- read_excel("nivoC_15k.xlsx")
+
+df1 <- read_excel("all_attributes.xlsx")
+
+ggplot(data = df)
+```
+
+## Mapping
+
+The mapping of a plot is a set of instructions on how parts of the data are mapped onto aesthetic attributes of geometric objects. It is the ‘dictionary’ to translate tidy data to the graphics system.
+
+A mapping can be made by using the aes() function to make pairs of graphical attributes and parts of the data. If we want the cty and hwy columns to map to the x- and y-coordinates in the plot, we can do that as follows:
+
+```{r message=FALSE, warning=FALSE}
+ggplot(df, mapping = aes(x = pH, y = Viability))
+```
+
+## Layers
+
+The heart of any graphic is the layers. They take the mapped data and display it in something humans can understand as a representation of the data. Every layer consists of three important parts:
+
+The geometry that determines how data are displayed, such as points, lines, or rectangles. The statistical transformation that may compute new variables from the data and affect what of the data is displayed. The position adjustment that primarily determines where a piece of data is being displayed. A layer can be constructed using the geom\_() and stat\_() functions. These functions often determine one of the three parts of a layer, while the other two can still be specified. Here is how we can use two layers to display the cty and hwy columns of the mpg dataset as points and stack a trend line on top.
+
+```{r message=FALSE, warning=FALSE}
+ggplot(df, aes(x = pH, y = Viability)) +
+  # to create a scatterplot
+  geom_point() +
+  # to fit and overlay a loess trendline
+  geom_smooth(formula = y ~ x, method = "lm")
+```
+
+## Scales
+
+Scales are important for translating what is shown on the graph back to an understanding of the data. The scales typically form pairs with aesthetic attributes of the plots, and are represented in plots by guides, like axes or legends. Scales are responsible for updating the limits of a plot, setting the breaks, formatting the labels, and possibly applying a transformation.
+
+To use scales, one can use one of the scale functions that are patterned as scale\_{aesthetic}\_{type}() functions, where {aesthetic} is one of the pairings made in the mapping part of a plot. To map the class column in the mpg dataset to the viridis colour palette, we can write the following:
+
+```{r message=FALSE, warning=FALSE}
+ggplot(df1, aes(`Binding Activity ELISA (%)`, `iCIEF Acidic Peaks (%)`, colour = Process)) +
+  geom_point() +
+  scale_colour_viridis_d()
+```
+
+## Facets
+
+Facets can be used to separate small multiples, or different subsets of the data. It is a powerful tool to quickly split up the data into smaller panels, based on one or more variables, to display patterns or trends (or the lack thereof) within the subsets.
+
+The facets have their own mapping that can be given as a formula. To plot subsets of the mpg dataset based on levels of the drv and year variables, we can use facet_grid() as follows:
+
+```{r message=FALSE, warning=FALSE}
+ggplot(df1, aes(`Binding Activity ELISA (%)`, `iCIEF Acidic Peaks (%)`)) +
+  geom_point() +
+  facet_grid(Process ~ `SE-HPLC LMW (%)`)
+```
+
+## Coordinates
+
+You can view the coordinates part of the plot as an interpreter of position aesthetics. While typically Cartesian coordinates are used, the coordinate system powers the display of map projections and polar plots.
+
+We can also use coordinates to display a plot with a fixed aspect ratio so that one unit has the same length in both the x and y directions. The coord_fixed() function sets this ratio automatically.
+
+```{r message=FALSE, warning=FALSE}
+ggplot(df1, aes(`Binding Activity ELISA (%)`, `iCIEF Acidic Peaks (%)`)) +
+  geom_point() +
+  coord_fixed()
+```
+
+## Theme
+
+The theme system controls almost any visuals of the plot that are not controlled by the data and is therefore important for the look and feel of the plot. You can use the theme for customizations ranging from changing the location of the legends to setting the background color of the plot. Many elements in the theme are hierarchical in that setting the look of the general axis line affects those of the x and y axes simultaneously.
+
+To tweak the look of the plot, one can use many of the built-in theme\_() functions and/or detail specific aspects with the theme() function. The element\_() functions control the graphical attributes of theme components.
+
+```{r message=FALSE, warning=FALSE}
+ggplot(df1, aes(`Binding Activity ELISA (%)`, `iCIEF Acidic Peaks (%)`, colour = Process)) +
+  geom_point() +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    axis.line = element_line(linewidth = 0.75),
+    axis.line.x.bottom = element_line(colour = "blue")
+  )
+```
+
+# Examples
+
+As mentioned at the start, you can layer all of the pieces to build a customized plot of your data, like the one shown at the beginning of this vignette:
+
+```{r message=FALSE, warning=FALSE, fig.width=15, fig.height=15}
+library(ggplot2)
+library(dplyr)
+
+ggplot(df1, aes(x = `Binding Activity ELISA (%)`, y = `iCIEF Acidic Peaks (%)`)) +
+  geom_point(aes(colour = Process, shape = Process), size = 3, alpha = 0.7) +
+  geom_smooth(formula = y ~ x, method = "lm", se = TRUE, linetype = "dashed") +
+  facet_grid(Process ~ `SE-HPLC LMW (%)`,) +
+  coord_fixed(ratio = 1) +
+  labs(
+    x = "Binding Activity (ELISA, %)",
+    y = "iCIEF Acidic Peaks (%)",
+    colour = "Process",
+    title = "Process Comparison: Binding Activity vs Acidic Peaks",
+    subtitle = "Faceted by Process and SE-HPLC LMW (%)"
+  ) +
+  scale_x_continuous(
+    breaks = scales::pretty_breaks(n = 6),
+    labels = scales::number_format(accuracy = 0.1)
+  ) +
+  scale_y_continuous(
+    labels = scales::number_format(accuracy = 0.1)
+  ) +
+  scale_colour_brewer(palette = "Set2") +
+  theme_bw(base_size = 14) +
+  theme(
+    panel.grid.minor = element_blank(),
+    axis.title.y = element_text(vjust = 2),
+    axis.title.x = element_text(vjust = -0.5),
+    legend.position = "top",
+    plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
+
+
+```
+
+You can also use ggExtra for more customization:
+
+## ggExtra {.tabset}
+
+### Histogram
+
+```{r message=FALSE, warning=FALSE}
+
+df1$HHL <- cut(df1$`CE-SDS Non-Reduced: HHL (%)`,
+                      breaks = 4,
+                      labels = c("Low", "Med-Low", "Med-High", "High"))
+
+library(viridis)
+
+p <- ggplot(
+  df1,
+  aes(
+    x = `iCIEF Main Peak (%)`,
+    y = `iCIEF Acidic Peaks (%)`,
+    color = HHL,
+    size = HHL
+  )
+) +
+  geom_point() +
+  scale_color_viridis(discrete = TRUE, option = "D") 
+
+
+
+ 
+library(ggExtra)
+# with marginal histogram
+p1 <- ggMarginal(p, type="histogram")
+ 
+# marginal density
+p2 <- ggMarginal(p, type="density")
+ 
+# marginal boxplot
+p3 <- ggMarginal(p, type="boxplot")
+
+p1
+
+```
+
+### Density
+
+```{r message=FALSE, warning=FALSE}
+p2
+```
+
+### Boxplot
+
+```{r message=FALSE, warning=FALSE}
+p3
+```
+
+## Multiple linear regression
+
+Plotting a linear model with multiple predictors:
+
+```{r message=FALSE, warning=FALSE}
+df2 <- read_excel("Aba J Heat Block DoE Summary Results.xlsx")
+
+library(lme4)
+
+df2$Passage <- factor(df2$Passage, levels = c( "1", "2", "3", "4"), ordered = T)
+
+
+#VCD Difference between Final VCD and initial VCD for all passages
+model1 <- lm(`VCD Difference` ~ Passage + Passage:I(`Temperature (°C)` - mean(`Temperature (°C)`)) + Passage:I(`Duration (minutes)` - mean(`Duration (minutes)`)) + Passage:I(`Temperature (°C)` - mean(`Temperature (°C)`)):I(`Duration (minutes)` - mean(`Duration (minutes)`)), data = df2)
+
+library(tidyr)
+
+# Get all levels of Passage
+all_passages <- unique(df2$Passage)
+
+# Define grid for prediction
+grid <- expand.grid(
+  Passage = all_passages,
+  `Temperature (°C)` = seq(min(df2$`Temperature (°C)`, na.rm=TRUE),
+                           max(df2$`Temperature (°C)`, na.rm=TRUE), length=120),
+  `Duration (minutes)` = seq(min(df2$`Duration (minutes)`, na.rm=TRUE),
+                             max(df2$`Duration (minutes)`, na.rm=TRUE), length=120)
+)
+# Add centered variables
+grid$`Temperature_centered` <- grid$`Temperature (°C)` - mean(df2$`Temperature (°C)`, na.rm=TRUE)
+grid$`Duration_centered` <- grid$`Duration (minutes)` - mean(df2$`Duration (minutes)`, na.rm=TRUE)
+
+# Predict outcome and CI
+pred <- predict(model1, newdata = grid, interval = "confidence")
+grid$fit <- pred[, "fit"]
+grid$lwr <- pred[, "lwr"]
+grid$upr <- pred[, "upr"]
+
+# Plot effect of Temperature by Passage, averaging Duration (or pick a value)
+library(dplyr)
+library(ggplot2)
+library(dplyr)
+library(viridis)
+
+# --- Summarize predictions for Temperature ---
+grid_plot_T <- grid %>%
+  group_by(Passage, `Temperature (°C)`) %>%
+  summarise(fit = mean(fit), lwr = mean(lwr), upr = mean(upr), .groups = "drop")
+
+ggplot() +
+  geom_ribbon(
+    data = grid_plot_T,
+    aes(x = `Temperature (°C)`, ymin = lwr, ymax = upr, fill = Passage),
+    alpha = 0.15
+  ) +
+  geom_line(
+    data = grid_plot_T,
+    aes(x = `Temperature (°C)`, y = fit, color = Passage),
+    size = 1.2
+  ) +
+  geom_point(
+    data = df2,
+    aes(x = `Temperature (°C)`, y = `VCD Difference`),
+    color = "black", fill = "white", shape = 21, size = 2, alpha = 0.7
+  ) +
+  facet_wrap(~ Passage, nrow = 1, strip.position = "top") +
+  scale_color_viridis(discrete = TRUE, option = "D", end = 0.8) +
+  scale_fill_viridis(discrete = TRUE, option = "D", end = 0.8) +
+  labs(
+    title = "Predicted VCD Difference - Temperature (°C)",
+    x = "Temperature (°C)",
+    y = "VCD Difference"
+  ) +
+  theme_bw(base_size = 14) +
+  theme(
+    panel.grid.major = element_line(color = "gray90"),
+    strip.background = element_rect(fill = "#efefef"),
+    strip.text = element_text(face = "bold", size = 13),
+    legend.position = "none",
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+
+```
+
+## For Loops
+
+```{r message=FALSE, warning=FALSE, fig.width=10, fig.height=6}
+library(ggplot2)
+library(dplyr)
+library(viridis)
+
+
+# Convert 'SE-HPLC LMW (%)' to numeric, set non-numeric to 0.05
+df1$`SE-HPLC LMW (%)` <- suppressWarnings(as.numeric(df1$`SE-HPLC LMW (%)`))
+df1$`SE-HPLC LMW (%)`[is.na(df1$`SE-HPLC LMW (%)`)] <- 0.05
+
+# List of numerical columns
+numerical_cols <- c(
+  "Protein Concentration (mg/mL)", "pH", "iCIEF Acidic Peaks (%)", "iCIEF Main Peak (%)",
+  "CE-SDS Reduced: Purity of Heavy and Light Chain peaks (%)", "CE-SDS Non-Reduced: Purity of Major Peak (%)",
+  "CE-SDS Non-Reduced: HHL (%)", "SE-HPLC Monomer (%)", "SE-HPLC HMW (%)", "SE-HPLC LMW (%)",
+  "Binding Activity ELISA (%)", "Cell Based Bioassay (%)", "N-linked Oligosaccharide profiling Sum of Area % [G0F+G1F+G2F]"
+)
+
+
+
+# Set y-axis limits (edit as needed)
+y_limits <- list(
+  # "pH" = c(6, 8),
+  # "SE-HPLC LMW (%)" = c(0, 1)
+  # Add more as needed
+)
+
+# Helper function to wrap column names in backticks
+wrap_backticks <- function(colname) {
+  paste0("`", colname, "`")
+}
+
+# Plotting loop (boxplot + points, colorblind friendly palette)
+for (col in numerical_cols) {
+  col_bt <- wrap_backticks(col)
+  p <- ggplot(df1, aes_string(x = wrap_backticks("Process"), y = col_bt, fill = wrap_backticks("Process"))) +
+    geom_boxplot(alpha = 0.7, outlier.shape = NA) +
+    scale_fill_viridis(discrete = TRUE, option = "D")  +
+    labs(title = paste("Boxplot of", col, "by Process"),
+         x = "Process", y = col) +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+    guides(fill = guide_legend(title = "Process"), color = guide_legend(title = "Process"))
+  if (col %in% names(y_limits)) {
+    p <- p + coord_cartesian(ylim = y_limits[[col]])
+  }
+  print(p)
+}
+
+
+
+
+```
+
+
+## Interactive plots: plotly
+
+```{r message=FALSE, warning=FALSE}
+df3 <- read_excel("PAI9 Incyte 15k data.xlsx", skip = 35)
+
+#transfom date and time character column into datetime column
+df3$Date <- as.POSIXct(df3$Date, format = "%Y-%m-%d %H:%M:%S")
+
+
+library(plotly)
+library(dplyr)
+
+x <- df3 %>%
+  ggplot(aes(x = Date, y = `VCD Probe A`)) +
+    geom_area(fill = "#69b3a2", alpha = 0.4) +
+    geom_line(color = "#1b7837", size = 1.2) +  # Use a contrasting color for clarity
+    labs(
+      title = "VCD Probe A Over Time",
+      x = "Date",
+      y = "VCD Probe A"
+    ) +
+    theme_minimal(base_size = 14) + 
+    scale_x_datetime(
+      date_labels = "%d-%b-%Y",              # DD-Mon and Hour:Minute on two lines
+      date_breaks = "24 hours"                    # More frequent ticks; adjust as needed
+    ) +
+    theme(
+      plot.title = element_text(hjust = 0.5),                # Center the title
+      axis.title.x = element_text(vjust = -0.5),
+      axis.title.y = element_text(vjust = 2),
+      axis.text.x = element_text(angle = 30, vjust = 1, hjust = 1)
+    )
+
+x_interactive <- ggplotly(x, tooltip = c("x", "y"))  # Show date and VCD on hover
+
+x_interactive
+
+
+```
+
+
+Other examples: [The R Graph Gallery](https://r-graph-gallery.com/)
