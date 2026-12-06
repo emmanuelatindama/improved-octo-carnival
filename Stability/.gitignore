@@ -1,0 +1,15 @@
+# Ignore SAS scripts
+*.sas
+
+# Ignore the standalone analysis script
+stability_analysis.R
+
+# Ignore PDFs and PowerPoint files
+*.pdf
+*.pptx
+
+# Ignore the screenshots folder
+screenshots/
+
+# Ignore Claude Code local config and guidance
+
