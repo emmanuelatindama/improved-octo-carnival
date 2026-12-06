@@ -1,0 +1,12 @@
+﻿# Large binary model outputs: GitHub rejects files over 100 MB
+*.RData
+*.rdata
+
+# OneDrive / Office lock files and OS junk
+~$*
+Thumbs.db
+.DS_Store
+
+# R session files
+.Rhistory
+.Rproj.user/
