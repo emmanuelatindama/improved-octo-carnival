@@ -1,0 +1,941 @@
+% !TeX program = xelatex
+% ============================================================
+% Closed-form companion to the ECR simulation paper.
+% Wiley "New Journal Design" v5 template (Pharmaceutical Statistics), STIX, two-column.
+% MUST be compiled with XeLaTeX (fontspec + bundled Wiley fonts in Fonts/).
+% Build: xelatex -> bibtex -> xelatex x3  (see README in this folder).
+% Numbers and table bodies come from closed_form_numerics.py (tables/*.tex, figs/*.pdf).
+% ============================================================
+\PassOptionsToPackage{sort&compress}{NJDnatbib}
+\documentclass[AMA,STIX2COL]{WileyNJDv5}
+
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{tikz}
+\usetikzlibrary{patterns, shapes.geometric, arrows.meta, positioning, calc}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{placeins}
+
+\setcounter{secnumdepth}{3}
+
+% --- float settings, as in the simulation paper ---
+\renewcommand{\topfraction}{0.82}
+\renewcommand{\bottomfraction}{0.45}
+\renewcommand{\textfraction}{0.16}
+\renewcommand{\floatpagefraction}{0.72}
+\renewcommand{\dbltopfraction}{0.82}
+\renewcommand{\dblfloatpagefraction}{0.72}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{3}
+\setcounter{dbltopnumber}{1}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 3pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 3pt}
+
+% Zone colors (shared with the simulation paper)
+\definecolor{zoneGreen}{HTML}{D5F5E3}
+\definecolor{zoneAmber}{HTML}{FDEBD0}
+\definecolor{zoneRed}{HTML}{FADBD8}
+\definecolor{headerBlue}{HTML}{D6EAF8}
+\definecolor{MidnightBlue}{HTML}{1F3A93}
+
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+\renewcommand{\doi}[1]{\url{https://doi.org/#1}}
+
+% --- notation macros ---
+\newcommand{\se}{\mathrm{se}}                 % sample standard error (random)
+\newcommand{\sig}{\sigma_{\mathrm{eff}}}      % population standard error of delta-hat
+\newcommand{\dmax}{\delta_{max}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{P}
+\newcommand{\Dpos}{D^{+}}
+\newcommand{\iecr}{\mathrm{iECR}}
+\newcommand{\ecr}{\mathrm{ECR}}
+\newcommand{\med}{\operatorname{med}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\articletype{Research Article}%
+\received{}
+\revised{}
+\accepted{}
+\journal{Pharmaceutical Statistics}
+\volume{00}
+\copyyear{2026}
+\startpage{1}
+\flushbottom
+
+\begin{document}
+
+\title{Closed-Form Calibration of Equivalence Acceptance Criteria: The iECR-Maximizing Margin and Its Consequences for Four EAC Methods}
+
+\author[1]{Emmanuel Atindama}
+\author[1]{Huruy Asfha}
+\author[1]{Qing Meng}
+\author[1]{Padraic Nagle}
+
+\authormark{Atindama \textsc{et al.}}
+\titlemark{Closed-Form Calibration under the ECR Framework}
+
+\address[1]{\orgdiv{Global Statistics, MS\&T}, \orgname{Bristol Myers Squibb}}
+\corres{Padraic N., Emmanuel A. \email{Padraic.Nagle@bms.com, Emmanuel.Atindama@bms.com}}
+
+\abstract[Abstract]{%
+The Equivalence Concordance Rate (ECR) framework scores an equivalence acceptance criterion (EAC) by the integrated rate (iECR) at which a difference test and a TOST agree.
+Here we show that the iECR has a closed form expression.
+Conditional on the sample standard error $\se$, the tests disagree on a window of width $|\max(\Delta-t_e\,\se,0)-t_d\,\se|$ assuming equal variances.
+The maximizing margin $\Delta^{*}$, solves $2P(W<\Delta^{*})=P(t_e\,\se\le\Delta^{*})$, $W=(t_d+t_e)\,\se$, and to within $10^{-4}$ equals $\Delta_0\sqrt{\chi^2_{0.5,df}/df}$ with $\Delta_0=(t_d+t_e)\,\sig$.
+The peak has a closed form and falls short of one only through the sampling variability of the pooled standard deviation.
+A closed-form optimum can also be derived for any margin selection methods as shown for the four EAC methods
+Each of the four EAC methods of the companion paper is a tuning constant times a scenario multiplier, so its grid-optimal constant solves one weighted quantile equation and its peak lies below the scenario-wise optimum by an amount that measures how well the multiplier tracks $\Delta^{*}$.
+The closed forms reproduce the simulated optima within the simulation's grid resolution, the peaks to three decimals.
+
+\keywords{equivalence testing, TOST, acceptance criterion, concordance, closed form, chi-square, median, process comparability}
+
+\maketitle
+
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+
+The companion paper \cite{Atindama2026ECR} defines the ECR framework and ranks four EAC construction methods by Monte Carlo over 10{,}368 scenarios.
+This note derives what that simulation estimated.
+Both tests are thresholds on $|\hat\delta|$, so they disagree exactly when $|\hat\delta|$ falls between the thresholds; integrated over the true shift, only the width of that window survives, and the iECR becomes an expected absolute deviation whose minimizer is a quantile of $W=(t_d+t_e)\,\se$.
+
+We prove (i)~the identity $\iecr=1-\E|\max(\Delta-T_e,0)-T_d|/\dmax+R$ with an explicit remainder (Proposition~\ref{prop:identity}); (ii)~a chi-square closed form for the expectation (Proposition~\ref{prop:Nclosed}); (iii)~the maximizer $\Delta^{*}$, its quantile characterization, the closed form $\Delta_0\sqrt{\chi^2_{0.5,df}/df}$ and the closed-form peak (Theorem~\ref{thm:max}); (iv)~the grid-optimal tuning constant of each EAC method from one weighted quantile equation, and the shortfall of every method from the scenario-wise optimum (Theorem~\ref{thm:tuning}, Proposition~\ref{prop:shortfall}); and (v)~agreement with the companion paper's simulation (Section~\ref{sec:compare}).
+The deterministic steps (window width, symmetry cancellation, branch structure of the objective, first-order-condition algebra) were machine-checked in Lean~4 with Mathlib \cite{Moura2021Lean4, mathlib2020}; the distributional steps were verified numerically.\footnote{\texttt{lean/EcrWindow.lean} in the supplement: 26 theorems, no \texttt{sorry}, standard axioms only. Mathlib has no chi-square or Student~$t$ law, so Lemma~\ref{lem:chi} and everything downstream of it is not formalized.}
+
+% ============================================================
+\section{Setting}
+\label{sec:framework}
+
+Notation follows \cite{Atindama2026ECR}: pre- and post-change observations are normal with means $\mu_{pre}$ and $\mu_{pre}+\delta_{true}$, standard deviations $\sigma_{pre},\sigma_{post}$ and sizes $n_{pre},n_{post}$; $\hat\delta=\bar Y-\bar X$; the pooled standard error is
+\begin{equation}
+\label{eq:se}
+\begin{aligned}
+    \se &= s_p\sqrt{1/n_{pre}+1/n_{post}},\qquad df=n_{pre}+n_{post}-2,\\
+    s_p^2 &= \frac{(n_{pre}-1)s_{pre}^2+(n_{post}-1)s_{post}^2}{df} ;
+\end{aligned}
+\end{equation}
+the D-test is the two-sided pooled $t$-test of $\delta_{true}=0$ at $\alpha_d$ and the E-test is TOST at $\alpha_e$ with margin $\pm\Delta$, $\alpha_d=\alpha_e=0.05$.
+The population standard error of $\hat\delta$ is
+\begin{equation}
+\label{eq:sigeff}
+    \sig=\sqrt{\sigma_{pre}^2/n_{pre}+\sigma_{post}^2/n_{post}},
+\end{equation}
+equal to $\sigma\sqrt{1/n_{pre}+1/n_{post}}$ when $\sigma_{pre}=\sigma_{post}=\sigma$; $\se$ is random, $\sig$ is not, and the argument needs both.
+
+With $t_d=t_{1-\alpha_d/2,\,df}$ and $t_e=t_{1-\alpha_e,\,df}$, the D-test is significant when $|\hat\delta|>t_d\,\se$ and the E-test concludes equivalence when $|\hat\delta|<\Delta-t_e\,\se$.
+The tests agree when $|\hat\delta|$ is below both thresholds or above both; between them lies the paradox zone $Z_3$ if $\Delta>(t_d+t_e)\,\se$ and the gray zone $Z_2$ otherwise (Figure~\ref{fig:zones}; zones as in Table~1 of \cite{Atindama2026ECR}).
+Writing $\ecr(\delta;\Delta)$ for the probability that the verdicts agree at true shift $\delta$, the quantity the companion paper ranks by is
+\begin{equation}
+\label{eq:iecr-def}
+    \iecr(\Delta)=\frac{1}{\dmax}\int_0^{\dmax}\ecr(\delta;\Delta)\,d\delta,\qquad \dmax=4\,\sigma_{pre}.
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[>=latex,
+    zlab/.style={font=\small}, slab/.style={font=\scriptsize},
+    tk/.style={thick}, guide/.style={dashed, black!35, line width=0.4pt}]
+% ---------- (a) paradox regime: a = 2.0, t_e*se = 1.7, Delta = 6.0 -> b = 4.3
+\begin{scope}
+  \fill[zoneGreen] (0,0) rectangle (2,0.55);
+  \fill[zoneRed]   (2,0) rectangle (4.3,0.55);
+  \fill[zoneGreen] (4.3,0) rectangle (7.3,0.55);
+  \draw[black!30, line width=0.4pt] (0,0) rectangle (7.3,0.55);
+  \draw[guide] (2,0.55) -- (2,1.72);   \draw[guide] (4.3,0.55) -- (4.3,1.72);
+  \draw[->,tk] (0,0) -- (7.9,0) node[right,zlab] {$|\hat\delta|$};
+  \draw[tk] (0,0) -- (0,0.55);
+  \draw[tk] (2,0) -- (2,-0.16);        \draw[tk] (4.3,0) -- (4.3,-0.16);
+  \draw[dotted, black!60, line width=0.9pt] (6,0.02) -- (6,0.53);
+  \draw[dotted, black!60, line width=0.9pt] (6,0) -- (6,-0.16);
+  \node[zlab] at (1.0,0.275) {$Z_1$};  \node[zlab] at (3.15,0.275) {$Z_3$};
+  \node[zlab] at (5.1,0.275) {$Z_4$};
+  \draw[tk,|-|] (0,1.15) -- (4.3,1.15);
+  \node[slab,anchor=west,fill=white,inner sep=1.5pt] at (0.12,1.38)
+      {TOST: equivalent ($|\hat\delta|<b$)};
+  \draw[tk,|->] (2,1.72) -- (7.9,1.72);
+  \node[slab,anchor=west] at (4.7,1.95) {D-test: significant ($|\hat\delta|>a$)};
+  \draw[<->] (2,2.42) -- (4.3,2.42);
+  \node[slab,anchor=west] at (4.45,2.42) {overlap $=\Delta-(t_d+t_e)\,\se$};
+  \node[zlab,below] at (2,-0.18) {$a$};  \node[zlab,below] at (4.3,-0.18) {$b$};
+  \node[zlab,below] at (6,-0.18) {$\Delta$};
+  \node[anchor=west,font=\small\bfseries] at (0,3.15)
+      {(a)\; $\Delta>(t_d+t_e)\,\se$: only the paradox is reachable};
+\end{scope}
+% ---------- (b) gray-zone regime: same a and t_e*se, Delta = 2.4 -> b = 0.7
+\begin{scope}[yshift=-4.6cm]
+  \fill[zoneGreen] (0,0) rectangle (0.7,0.55);
+  \fill[zoneAmber] (0.7,0) rectangle (2,0.55);
+  \fill[zoneGreen] (2,0) rectangle (7.3,0.55);
+  \draw[black!30, line width=0.4pt] (0,0) rectangle (7.3,0.55);
+  \draw[guide] (0.7,0.55) -- (0.7,1.72); \draw[guide] (2,0.55) -- (2,1.72);
+  \draw[->,tk] (0,0) -- (7.9,0) node[right,zlab] {$|\hat\delta|$};
+  \draw[tk] (0,0) -- (0,0.55);
+  \draw[tk] (0.7,0) -- (0.7,-0.16);      \draw[tk] (2,0) -- (2,-0.16);
+  \draw[dotted, black!60, line width=0.9pt] (2.4,0.02) -- (2.4,0.53);
+  \draw[dotted, black!60, line width=0.9pt] (2.4,0) -- (2.4,-0.52);
+  \node[zlab] at (0.35,0.275) {$Z_1$};   \node[zlab] at (1.35,0.275) {$Z_2$};
+  \node[zlab] at (4.65,0.275) {$Z_4$};
+  \draw[tk,|-|] (0,1.15) -- (0.7,1.15);
+  \node[slab,anchor=west,fill=white,inner sep=1.5pt] at (0.85,1.15)
+      {TOST: equivalent ($|\hat\delta|<b$)};
+  \draw[tk,|->] (2,1.72) -- (7.9,1.72);
+  \node[slab,anchor=west] at (2.15,1.95) {D-test: significant ($|\hat\delta|>a$)};
+  \draw[<->] (0.7,2.42) -- (2,2.42);
+  \node[slab,anchor=west] at (2.15,2.42) {gap $=(t_d+t_e)\,\se-\Delta$};
+  \node[zlab,below] at (0.7,-0.18) {$b$}; \node[zlab,below] at (2,-0.18) {$a$};
+  \node[zlab,below] at (2.4,-0.54) {$\Delta$};
+  \node[anchor=west,font=\small\bfseries] at (0,3.15)
+      {(b)\; $\Delta<(t_d+t_e)\,\se$: only the gray zone is reachable};
+  \node[anchor=west,slab] at (0,-1.25)
+      {$a=t_d\,\se$, \quad $b=\Delta-t_e\,\se$};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{The disagreement zones on the $|\hat\delta|$ axis: overlap of the D-test and
+         TOST spans gives a paradox~($Z_3$), a gap between them a gray zone~($Z_2$).
+         Drawn to scale for $t_d\,\se=2$, $t_e\,\se=1.7$, with $\Delta=6$
+         in~(a) and $\Delta=2.4$ in~(b). For a given dataset only one of the two disagreement zones is non-empty; the sign of $\Delta-(t_d+t_e)\,\se$ decides which.}
+\label{fig:zones}
+\end{figure}
+
+% ============================================================
+\section{The Optimization Problem and Its Solution}
+\label{sec:opt}
+
+\subsection{Step 1: The Disagreement Set for a Fixed Standard Error}
+\label{subsec:step1}
+
+Hold $\se=s$ and write $a=t_d s$, $b=\Delta-t_e s$.
+The set of $\hat\delta$ values on which the tests disagree is
+\begin{equation}
+\label{eq:Dset}
+\begin{aligned}
+    D(s)&=\{x\colon \ell<|x|<h\},\\
+    \ell&=\max(\min(a,b),0),\qquad h=\max(a,b),
+\end{aligned}
+\end{equation}
+two intervals mirrored about zero with positive half $\Dpos=(\ell,h)$; the floor at zero is needed because when $b<0$ TOST can never pass and the gray zone is all of $(0,a)$.
+
+\begin{lemma}[Width of the disagreement window]
+\label{lem:width}
+For $a\ge0$ and any real $b$,
+\begin{equation}
+\label{eq:width}
+    |\Dpos| = h-\ell = \bigl|\max(b,0)-a\bigr| = \bigl|\max(\Delta-t_e s,\,0)-t_d s\bigr|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Case 1 ($b\ge a$, paradox).} $\ell=a$, $h=b$, $h-\ell=b-a$; and $\max(b,0)=b$, so $|\max(b,0)-a|=b-a$.
+\emph{Case 2 ($0\le b<a$, gray zone).} $\ell=b$, $h=a$, $h-\ell=a-b=|b-a|$.
+\emph{Case 3 ($b<0$, collapsed TOST).} $\ell=0$, $h=a$, $h-\ell=a$; and $\max(b,0)=0$, so $|0-a|=a$.
+Substituting $a=t_d s$, $b=\Delta-t_e s$ gives the last form.
+\end{proof}
+
+With $T_d=t_d\,\se$, $T_e=t_e\,\se$ and $W=T_d+T_e$, Cases~1--2 give $|\Dpos|=|\Delta-W|$ and Case~3 gives $|\Dpos|=T_d$: as a function of $\Delta$ the width is flat at $T_d$ below $T_e$, falls with slope $-1$ to zero at $W$, and rises with slope $+1$ beyond (Figure~\ref{fig:integrand}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=latex, scale=1.0]
+  \draw[->,thick] (0,0) -- (6.4,0) node[right,font=\small] {$\Delta$};
+  \draw[->,thick] (0,0) -- (0,2.6) node[above,font=\small] {$|\Dpos|$};
+  % T_e at 1.6, W at 3.6, T_d = 2.0 (height 1.4)
+  \draw[very thick, MidnightBlue] (0,1.4) -- (1.6,1.4) -- (3.6,0) -- (6.0,1.7);
+  \draw[dashed, black!40] (1.6,0) -- (1.6,1.4);
+  \draw[dashed, black!40] (0,1.4) -- (1.6,1.4);
+  \node[below,font=\small] at (1.6,0) {$T_e$};
+  \node[below,font=\small] at (3.6,0) {$W=T_d+T_e$};
+  \node[left,font=\small] at (0,1.4) {$T_d$};
+  \node[font=\scriptsize, anchor=south] at (0.8,1.45) {slope $0$};
+  \node[font=\scriptsize, anchor=south west] at (2.0,0.95) {slope $-1$};
+  \node[font=\scriptsize, anchor=north west] at (4.6,1.25) {slope $+1$};
+  \draw[black!40] (0,-0.75) -- (6.0,-0.75);
+  \draw[black!40] (1.6,-0.65) -- (1.6,-0.85);
+  \draw[black!40] (3.6,-0.65) -- (3.6,-0.85);
+  \node[font=\scriptsize, anchor=north, align=center] at (0.8,-0.85) {TOST collapsed\\(Case 3)};
+  \node[font=\scriptsize, anchor=north, align=center] at (2.6,-0.85) {gray zone\\(Case 2)};
+  \node[font=\scriptsize, anchor=north, align=center] at (4.8,-0.85) {paradox\\(Case 1)};
+\end{tikzpicture}
+\caption{The disagreement width $|\Dpos|=|\max(\Delta-T_e,0)-T_d|$ as a function of the margin, for one fixed standard error. The slope sequence $0,-1,+1$ is not monotone, so the function is not convex in $\Delta$; it is unimodal with its zero at $\Delta=W$.}
+\label{fig:integrand}
+\end{figure}
+
+\subsection{Step 2: Integrating over the Shift}
+\label{subsec:step2}
+
+Under normality $\hat\delta\perp s_p^2$ and $\hat\delta\sim\mathcal{N}(\delta,\sig^2)$ \cite{Casella2002}.
+With $\varphi$ the $\mathcal{N}(0,\sig^2)$ density and $\Phi$ the standard normal distribution function, conditional on $\se=s$,
+\begin{equation}
+\label{eq:cond}
+    \Prob(\text{disagree}\mid\delta;\Delta,s)=\int_{D(s)}\varphi(x-\delta)\,dx ,
+\end{equation}
+the shaded slice in Figure~\ref{fig:integral-a}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[>=latex,
+    zlab/.style={font=\small}, slab/.style={font=\scriptsize},
+    tk/.style={thick}, guide/.style={dashed, black!35, line width=0.4pt}]
+\begin{scope}
+  \fill[zoneRed] (0,1.2) rectangle (6.4,2.4);
+  \fill[zoneRed] (0,-2.4) rectangle (6.4,-1.2);
+  \draw[dashed,black!45,line width=0.5pt] (0,0) -- (3.02,3.02);
+  \node[slab,anchor=west,black!55] at (0.60,0.30) {$\E[\hat\delta\mid\delta]=\delta$};
+  \node[slab,anchor=east,black!60] at (6.30,1.80) {$\Dpos=(\ell,h)$};
+  \node[slab,anchor=east,black!60] at (6.30,-1.80) {$-\Dpos$};
+  \draw[->,tk] (0,-2.95) -- (0,3.05) node[above,zlab] {$\hat\delta$};
+  \draw[->,tk] (0,0) -- (7.15,0) node[right,zlab] {$\delta$ \; (true shift)};
+  \foreach \y/\lab in {1.2/{$\ell$}, 2.4/{$h$}, -1.2/{$-\ell$}, -2.4/{$-h$}}{
+     \draw[tk] (-0.10,\y) -- (0.10,\y);
+     \node[slab,left] at (-0.13,\y) {\lab};}
+  \draw[guide] (6.4,-2.95) -- (6.4,3.05);
+  \node[slab,anchor=north east] at (6.34,-0.10) {$U=\dmax$};
+  \draw[guide] (1.9,-2.95) -- (1.9,3.05);
+  \node[slab,anchor=north east] at (1.84,-0.10) {$\delta$};
+  \fill[MidnightBlue!22]
+     plot[domain=1.2:2.4,samples=40,smooth]
+        ({1.9+1.25*exp(-((\x-1.90)^2)/(2*0.62^2))},\x)
+     -- (1.9,2.4) -- (1.9,1.2) -- cycle;
+  \draw[tk,MidnightBlue]
+     plot[domain=-0.15:3.30,samples=90,smooth]
+        ({1.9+1.25*exp(-((\x-1.90)^2)/(2*0.62^2))},\x);
+  \node[slab,anchor=west,MidnightBlue] at (3.20,3.00) {$\hat\delta\mid\delta \;\sim\; \mathcal{N}(\delta,\;\sig^{2})$};
+  \draw[->,black!60] (3.55,0.72) .. controls (2.95,1.00) .. (2.42,1.48);
+  \node[slab,anchor=west,black!60] at (3.58,0.68) {shaded mass $=\Prob(\text{disagree}\mid\delta;\Delta,s)$};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{The double integral, sliced along $\hat\delta$. Horizontally the parameter $\delta$, vertically the statistic $\hat\delta$. A vertical slice is the sampling distribution of $\hat\delta$ at that $\delta$ (the bell is drawn sideways; its horizontal extent is density, not a $\delta$ value). Conditional on $\se=s$ the tests disagree exactly when $\hat\delta$ lands in the two mirror bands, which do not depend on $\delta$; $1-\iecr$ is the shaded mass accumulated across every slice and divided by $U=\dmax$.}
+\label{fig:integral-a}
+\end{figure}
+
+\begin{proposition}[The identity]
+\label{prop:identity}
+Let $\hat\delta\perp\se$ with $\hat\delta\sim\mathcal{N}(\delta,\sig^2)$, let both tests be stated on $|\hat\delta|$, and write $U=\dmax$, $h=\max(T_d,\Delta-T_e)$. Then
+\begin{equation}
+\label{eq:identity}
+\begin{aligned}
+    \iecr(\Delta)&=1-\frac{N(\Delta)}{\dmax}+R(\Delta),\\
+    N(\Delta)&=\E\bigl|\max(\Delta-T_e,0)-T_d\bigr|,
+\end{aligned}
+\end{equation}
+with
+\begin{equation}
+\label{eq:R}
+    0\le R(\Delta)\le\frac{1}{\dmax}\,\E\Bigl[\,|\Dpos|\Bigl\{\Phi\Bigl(\tfrac{h-U}{\sig}\Bigr)+\Phi\Bigl(\tfrac{-U}{\sig}\Bigr)\Bigr\}\Bigr].
+\end{equation}
+Neither equal variances nor the pooled form of $\se$ is used.
+\end{proposition}
+
+\begin{proof}
+Fix $\se=s$. Integrating \eqref{eq:cond} over $\delta\in[0,U]$ and interchanging the order (Tonelli; the integrand is non-negative),
+\begin{align}
+    \int_0^{U}\!\int_{D(s)}\varphi(x-\delta)\,dx\,d\delta
+    &=\int_{D(s)}\int_0^{U}\varphi(x-\delta)\,d\delta\,dx \notag\\
+    &=\int_{D(s)}\Bigl[\Phi\Bigl(\tfrac{x}{\sig}\Bigr)-\Phi\Bigl(\tfrac{x-U}{\sig}\Bigr)\Bigr]dx ,
+\label{eq:fubini}
+\end{align}
+the same region accumulated one horizontal strip at a time (Figure~\ref{fig:integral-b}).
+
+\emph{The Gaussian cancels.} $D(s)=\Dpos\cup(-\Dpos)$; substituting $x\mapsto-x$ on the reflected half,
+\begin{equation}
+\label{eq:cancel}
+\begin{aligned}
+    \int_{D(s)}\Phi\Bigl(\tfrac{x}{\sig}\Bigr)dx
+    &=\int_{\Dpos}\Bigl[\Phi\Bigl(\tfrac{x}{\sig}\Bigr)+\Phi\Bigl(\tfrac{-x}{\sig}\Bigr)\Bigr]dx\\
+    &=\int_{\Dpos}1\,dx=|\Dpos| ,
+\end{aligned}
+\end{equation}
+because $\Phi(z)+\Phi(-z)=1$. Only this symmetry is used, so any law of $\hat\delta$ symmetric about $\delta$ gives the same result; Lemma~\ref{lem:width} supplies $|\Dpos|$.
+
+\emph{The remainder.} The second term of \eqref{eq:fubini}, treated the same way, is
+\begin{equation}
+    \int_{\Dpos}\Bigl[\Phi\Bigl(\tfrac{x-U}{\sig}\Bigr)+\Phi\Bigl(\tfrac{-x-U}{\sig}\Bigr)\Bigr]dx
+    \le |\Dpos|\Bigl\{\Phi\Bigl(\tfrac{h-U}{\sig}\Bigr)+\Phi\Bigl(\tfrac{-U}{\sig}\Bigr)\Bigr\},
+\end{equation}
+since on $\Dpos\subset(0,h)$ the first integrand increases in $x$ and the second decreases; it is non-negative, so dropping it understates $\iecr$.
+
+\emph{Averaging over $\se$.} Both bounds hold for every $s$; dividing by $U$ and taking expectations over $\se$ (legitimate since $\hat\delta\perp\se$ and all integrands are non-negative) gives \eqref{eq:identity}--\eqref{eq:R}.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[>=latex,
+    zlab/.style={font=\small}, slab/.style={font=\scriptsize},
+    tk/.style={thick}, guide/.style={dashed, black!35, line width=0.4pt}]
+\begin{scope}
+  \fill[zoneRed] (0,1.2) rectangle (6.4,2.4);
+  \fill[zoneRed] (0,-2.4) rectangle (6.4,-1.2);
+  \draw[->,tk] (0,-2.95) -- (0,3.05) node[above,zlab] {$\hat\delta$};
+  \draw[->,tk] (0,0) -- (7.15,0) node[right,zlab] {$\delta$};
+  \foreach \y/\lab in {1.2/{$\ell$}, 2.4/{$h$}, -1.2/{$-\ell$}, -2.4/{$-h$}}{
+     \draw[tk] (-0.10,\y) -- (0.10,\y);
+     \node[slab,left] at (-0.13,\y) {\lab};}
+  \draw[guide] (6.4,-2.95) -- (6.4,3.05);
+  \node[slab,anchor=north east] at (6.34,-0.10) {$U$};
+  \foreach \y in {1.40,1.80,2.20} \draw[->,black!55,line width=0.5pt] (0.10,\y) -- (6.28,\y);
+  \foreach \y in {-2.20,-1.80,-1.40} \draw[->,black!55,line width=0.5pt] (0.10,\y) -- (6.28,\y);
+  \draw[tk,black!45] (8.05,-2.95) -- (8.05,3.05);
+  \draw[tk,black!45] (10.35,-2.95) -- (10.35,3.05);
+  \node[slab,below] at (8.05,-2.97) {$0$};
+  \node[slab,below] at (10.35,-2.97) {$1$};
+  \node[slab,anchor=south] at (9.20,3.10) {$\Phi(\hat\delta/\sig)$};
+  \fill[MidnightBlue!22]
+     plot[domain=1.2:2.4,samples=40,smooth]
+        ({8.05+2.3/(1+exp(-1.15*\x))},\x) -- (8.05,2.4) -- (8.05,1.2) -- cycle;
+  \fill[MidnightBlue!22]
+     plot[domain=-2.4:-1.2,samples=40,smooth]
+        ({8.05+2.3/(1+exp(-1.15*\x))},\x) -- (8.05,-1.2) -- (8.05,-2.4) -- cycle;
+  \draw[tk,MidnightBlue]
+     plot[domain=-2.9:2.9,samples=110,smooth]
+        ({8.05+2.3/(1+exp(-1.15*\x))},\x);
+  \draw[guide] (0.10,1.80) -- (10.35,1.80);
+  \draw[guide] (0.10,-1.80) -- (10.35,-1.80);
+  \draw[|-|,black!70,line width=0.5pt] (8.05,1.58) -- ({8.05+2.3/(1+exp(-1.15*1.8))},1.58);
+  \node[slab,anchor=north,black!70] at (9.10,1.54) {$\Phi(z)$};
+  \draw[|-|,black!70,line width=0.5pt] (8.05,-2.16) -- ({8.05+2.3/(1+exp(1.15*1.8))},-2.16);
+  \node[slab,anchor=west,black!70] at ({8.05+2.3/(1+exp(1.15*1.8))+0.10},-2.30) {$\Phi(-z)$};
+  \node[slab,anchor=west,black!70,text width=3.3cm] at (10.62,0.05) {$\Phi(z)+\Phi(-z)=1$ \\[1pt] for \emph{every} $z$};
+  \draw[->,black!70] (10.66,0.62) -- (10.26,1.62);
+  \draw[->,black!70] (10.66,-0.45) -- (9.15,-2.06);
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{The same plane, sliced along $\delta$. Each horizontal strip contributes $\Phi(\hat\delta/\sig)-\Phi((\hat\delta-U)/\sig)$, the S-curve on the right (its second term is the remainder $R$). Mirror strips pair off because $\Phi(z)+\Phi(-z)=1$, so every pair contributes one unit of width and the double integral collapses to $|\Dpos|=h-\ell$.}
+\label{fig:integral-b}
+\end{figure}
+
+The distribution of $\hat\delta$ cancels but $\sig$ does not: it survives through the scale of $\se$, and cannot be scaled away because $\dmax$ is anchored to $\sigma_{pre}$.
+$R$ is never identically zero, since $h$ has unbounded support; with equal variances and the margin at its optimum it is $3.3\times10^{-4}$ at $n_{pre}=n_{post}=4$ and below $10^{-9}$ once both groups reach eight, and it grows with $\sig/\dmax$ and with the margin, reaching $10^{-2}$ at Method~C's default margin at $n_{pre}=4$ (Section~\ref{sec:compare}).
+
+\subsection{Step 3: The Expected Width in Closed Form}
+\label{subsec:step3}
+
+\begin{lemma}[Distribution of $\se$]
+\label{lem:chi}
+Under $\sigma_{pre}=\sigma_{post}=\sigma$ and normality,
+\begin{equation}
+\label{eq:chi}
+    \se=\sig\sqrt{V/df},\qquad V\equiv df\,s_p^2/\sigma^2\sim\chi^2_{df},
+\end{equation}
+exactly and on every sample.
+\end{lemma}
+
+\begin{proof}
+$(n_{pre}-1)s_{pre}^2/\sigma^2\sim\chi^2_{n_{pre}-1}$ and $(n_{post}-1)s_{post}^2/\sigma^2\sim\chi^2_{n_{post}-1}$ independently; multiplying $s_p^2$ in \eqref{eq:se} by $df/\sigma^2$ gives their sum, which is $\chi^2_{df}$.
+This is the only place equal variances enter: both terms carry the same $\sigma^2$.
+Then $s_p=\sigma\sqrt{V/df}$ and $\se=\sig\sqrt{V/df}$.
+\end{proof}
+
+\begin{corollary}[Three centrings of $\se$]
+\label{cor:centrings}
+Let $c_4(df)=\sqrt{2/df}\,\Gamma\bigl(\tfrac{df+1}{2}\bigr)/\Gamma\bigl(\tfrac{df}{2}\bigr)$. Then
+\begin{equation}
+\label{eq:centrings}
+\begin{aligned}
+    \med(\se)&=\sig\sqrt{\chi^2_{0.5,df}/df}\\
+    &<\;\E[\se]=c_4(df)\,\sig\;<\;\sqrt{\E[\se^2]}=\sig ,
+\end{aligned}
+\end{equation}
+the two ratios approaching 1 like $1-\tfrac{1}{3df}$ and $1-\tfrac{1}{4df}$.
+\end{corollary}
+
+\begin{proof}
+The median follows from \eqref{eq:chi} since $v\mapsto\sqrt{v/df}$ is increasing; $\E\sqrt V=\sqrt2\,\Gamma(\tfrac{df+1}{2})/\Gamma(\tfrac{df}{2})$ by direct integration, giving $\E[\se]=c_4\sig$; $\E[\se^2]=\sig^2\E[V]/df=\sig^2$.
+Mean $<$ RMS is Jensen's inequality and median $<$ RMS is $\chi^2_{0.5,df}<df$; these two are all the results below use.
+Median $<$ mean, i.e.\ $\chi^2_{0.5,df}<df\,c_4(df)^2$, also holds (positive skewness of the chi law; checked directly for $df\le2000$).
+The expansions are Wilson--Hilferty, $\chi^2_{0.5,df}\approx df(1-\tfrac{2}{9df})^3$ \cite{WilsonHilferty1931}, and Stirling's formula for $c_4$.
+\end{proof}
+
+Centring $\se$ at its root-mean-square $\sig$ defines
+\begin{equation}
+\label{eq:delta0}
+    \Delta_0=(t_d+t_e)\,\sig=(t_{1-\alpha_d/2,\,df}+t_{1-\alpha_e,\,df})\,\sigma\sqrt{1/n_{pre}+1/n_{post}} ,
+\end{equation}
+the margin at which the two thresholds would coincide if $\se$ equalled $\sig$ (an event of probability zero).
+At $\Delta_0$ the paradox regime carries probability $P(W<\Delta_0)=F_{\chi^2_{df}}(df)>\tfrac12$ (0.56 at $df=10$, 0.53 at $df=38$); the margin at which both regimes are equally likely is $\med(W)$, which Theorem~\ref{thm:max} identifies, to six decimals, as the iECR maximizer.
+
+\begin{lemma}[Size-biasing]
+\label{lem:sizebias}
+Let $f_k$, $F_k$ be the density and distribution function of $\chi^2_k$. For every $v>0$,
+\begin{equation}
+\label{eq:sizebias}
+    \sqrt{v}\,f_{df}(v)=\E\bigl[\sqrt{V}\bigr]\,f_{df+1}(v),\qquad \E\bigl[\sqrt V\bigr]=\sqrt{df}\;c_4(df),
+\end{equation}
+hence $\E[\sqrt{V}\,\mathbf 1\{V\le v\}]=\E[\sqrt V]\,F_{df+1}(v)$.
+\end{lemma}
+
+\begin{proof}
+With $f_k(v)=v^{k/2-1}e^{-v/2}/\{2^{k/2}\Gamma(k/2)\}$,
+\begin{equation}
+\begin{aligned}
+    \sqrt v\,f_{df}(v)&=\frac{v^{(df+1)/2-1}e^{-v/2}}{2^{df/2}\Gamma(df/2)}
+    =\frac{2^{(df+1)/2}\Gamma\bigl(\tfrac{df+1}{2}\bigr)}{2^{df/2}\Gamma\bigl(\tfrac{df}{2}\bigr)}\,f_{df+1}(v)\\
+    &=\sqrt2\,\frac{\Gamma\bigl(\tfrac{df+1}{2}\bigr)}{\Gamma\bigl(\tfrac{df}{2}\bigr)}\,f_{df+1}(v),
+\end{aligned}
+\end{equation}
+and the constant is $\E\sqrt V=\sqrt{df}\,c_4(df)$ by the proof of Corollary~\ref{cor:centrings}. Integrate over $(0,v]$ for the consequence.
+\end{proof}
+
+\begin{proposition}[Closed form for the expected width]
+\label{prop:Nclosed}
+Under Lemma~\ref{lem:chi}, write $c=t_d+t_e$ and
+\begin{equation}
+\label{eq:v0v1}
+\begin{aligned}
+    v_0(\Delta)&=df\Bigl(\frac{\Delta}{\Delta_0}\Bigr)^2&&(\text{where }W=\Delta),\\
+    v_1(\Delta)&=df\Bigl(\frac{\Delta}{t_e\,\sig}\Bigr)^2&&(\text{where }T_e=\Delta),
+\end{aligned}
+\end{equation}
+so $v_0<v_1$. Then
+\begin{equation}
+\label{eq:Nclosed}
+\begin{aligned}
+    N(\Delta)={}&\Delta\bigl[2F_{df}(v_0)-F_{df}(v_1)\bigr]\\
+    &+c_4(df)\,\sig\Bigl\{c\bigl[F_{df+1}(v_1)-2F_{df+1}(v_0)\bigr]\\
+    &\qquad\qquad\;\;+t_d\bigl[1-F_{df+1}(v_1)\bigr]\Bigr\}.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:chi}, $T_d=k_d\sqrt V$, $T_e=k_e\sqrt V$, $W=k\sqrt V$ with $k_d=t_d\sig/\sqrt{df}$, $k_e=t_e\sig/\sqrt{df}$, $k=c\,\sig/\sqrt{df}$.
+The three cases of Lemma~\ref{lem:width} partition $V$-space at $v_0$ and $v_1$: $V<v_0$ is the paradox regime (width $\Delta-k\sqrt V$), $v_0\le V<v_1$ the gray zone (width $k\sqrt V-\Delta$), $V\ge v_1$ the collapsed TOST (width $k_d\sqrt V$). Hence
+\begin{align}
+    N(\Delta)={}&\int_0^{v_0}(\Delta-k\sqrt v)f_{df}(v)\,dv+\int_{v_0}^{v_1}(k\sqrt v-\Delta)f_{df}(v)\,dv \notag\\
+    &+\int_{v_1}^{\infty}k_d\sqrt v\,f_{df}(v)\,dv \notag\\
+    ={}&\Delta\bigl[F_{df}(v_0)-\{F_{df}(v_1)-F_{df}(v_0)\}\bigr]
+      -k\!\int_0^{v_0}\!\sqrt v f_{df}\,dv \notag\\
+    &+k\!\int_{v_0}^{v_1}\!\sqrt v f_{df}\,dv+k_d\!\int_{v_1}^{\infty}\!\sqrt v f_{df}\,dv .
+\label{eq:Nsplit}
+\end{align}
+By Lemma~\ref{lem:sizebias},
+\begin{align}
+    \int_0^{v_0}\sqrt v f_{df}\,dv&=\E\sqrt V\,F_{df+1}(v_0), \notag\\
+    \int_{v_0}^{v_1}\sqrt v f_{df}\,dv&=\E\sqrt V\,[F_{df+1}(v_1)-F_{df+1}(v_0)], \notag\\
+    \int_{v_1}^{\infty}\sqrt v f_{df}\,dv&=\E\sqrt V\,[1-F_{df+1}(v_1)],
+\end{align}
+and substituting into \eqref{eq:Nsplit},
+\begin{equation}
+\begin{aligned}
+    N(\Delta)={}&\Delta\bigl[2F_{df}(v_0)-F_{df}(v_1)\bigr]\\
+    &+\E\sqrt V\Bigl\{k\bigl[F_{df+1}(v_1)-2F_{df+1}(v_0)\bigr]\\
+    &\qquad\qquad+k_d\bigl[1-F_{df+1}(v_1)\bigr]\Bigr\}.
+\end{aligned}
+\end{equation}
+Finally $\E\sqrt V\cdot k=c_4\,c\,\sig$ and $\E\sqrt V\cdot k_d=c_4\,t_d\,\sig$, which is \eqref{eq:Nclosed}.
+\end{proof}
+
+Two checks: as $\Delta\to0$, $N\to c_4 t_d\sig=\E[T_d]$ (TOST never passes, window $(0,T_d)$); as $\Delta\to\infty$, $N\to\Delta-c_4 c\,\sig=\Delta-\E[W]$ (window $(T_d,\Delta-T_e)$ on every dataset).
+Equation~\eqref{eq:Nclosed} agrees with quadrature over the chi law to $1.5\times10^{-7}$ at every margin and design tried (Figure~\ref{fig:objective}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/objective.pdf}
+\caption{(a) $N(\Delta)$ of \eqref{eq:Nclosed} for $n_{pre}=n_{post}=8$, with the clip-free $\E|\Delta-W|$ dashed; they separate only where $T_e>\Delta$ has appreciable probability. (b) The two probabilities whose difference is $N'(\Delta)$; the maximizer is where $2P(W<\Delta)$ crosses $P(T_e\le\Delta)$, i.e.\ where $P(W<\Delta)=\tfrac12$ because the latter is already one there.}
+\label{fig:objective}
+\end{figure}
+
+\subsection{Step 4: The Maximizer}
+\label{subsec:step4}
+
+By Proposition~\ref{prop:identity}, maximizing $\iecr$ is minimizing $N$; $R$ is a uniformly small bound, not a term being optimized.
+
+\begin{theorem}[The iECR-maximizing margin]
+\label{thm:max}
+Under Lemma~\ref{lem:chi}:
+\begin{enumerate}
+\item[(a)] $N$ is differentiable with
+\begin{equation}
+\label{eq:foc}
+\begin{aligned}
+    N'(\Delta)&=2\,\Prob(W<\Delta)-\Prob(T_e\le\Delta)\\
+    &=2F_{df}\bigl(v_0(\Delta)\bigr)-F_{df}\bigl(v_1(\Delta)\bigr).
+\end{aligned}
+\end{equation}
+\item[(b)] $N$ has a unique stationary point $\Delta^{*}$, its global minimum, characterized by
+\begin{equation}
+\label{eq:dstarfoc}
+    2\,\Prob(W<\Delta^{*})=\Prob(T_e\le\Delta^{*}),
+\end{equation}
+so $\Delta^{*}$ is the $(1-\varepsilon)/2$ quantile of $W$ with $\varepsilon=1-\Prob(T_e\le\Delta^{*})>0$, strictly below $\med(W)$.
+\item[(c)] On the companion paper's grid $\varepsilon\le1.2\times10^{-6}$ for $df\ge10$ (all pairs with $n_{pre}\ge8$) and $\varepsilon=1.3\times10^{-4}$ at $(4,4)$; to that accuracy
+\begin{equation}
+\label{eq:dstar}
+\begin{aligned}
+    \Delta^{*}&=(t_d+t_e)\,\med(\se)\\
+    &=\Delta_0\sqrt{\chi^2_{0.5,\,df}\big/df}\;\approx\;\Delta_0\Bigl(1-\frac{1}{3\,df}\Bigr),
+\end{aligned}
+\end{equation}
+and
+\begin{equation}
+\label{eq:peak}
+\begin{aligned}
+    \iecr(\Delta^{*})&=1-\frac{N(\Delta^{*})}{\dmax}+R,\\
+    N(\Delta^{*})&=c_4(df)\,\Delta_0\Bigl[1-2F_{df+1}\bigl(\chi^2_{0.5,df}\bigr)\Bigr]+O(\varepsilon).
+\end{aligned}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} For fixed $s$ the integrand $g(\Delta;s)=|\max(\Delta-t_e s,0)-t_d s|$ is piecewise linear with slopes $0$ on $\Delta<T_e$, $-1$ on $T_e<\Delta<W$, $+1$ on $\Delta>W$ (Figure~\ref{fig:integrand}); the branches meet continuously at $\Delta=T_e$ (both equal $T_d$), so there is no boundary term; and $g$ is 1-Lipschitz in $\Delta$ uniformly in $s$, since $|g(\Delta_1;s)-g(\Delta_2;s)|\le|\max(\Delta_1-t_es,0)-\max(\Delta_2-t_es,0)|\le|\Delta_1-\Delta_2|$.
+Dominated convergence therefore gives, at every $\Delta$ (the laws are continuous),
+\begin{equation}
+\begin{aligned}
+    N'(\Delta)&=0\cdot\Prob(\Delta<T_e)+(-1)\cdot\Prob(T_e\le\Delta<W)\\
+    &\quad+(+1)\cdot\Prob(W\le\Delta)\\
+    &=2\Prob(W<\Delta)-\Prob(T_e\le\Delta),
+\end{aligned}
+\end{equation}
+using $\{W<\Delta\}\subset\{T_e<\Delta\}$; the chi-square form follows from $\{W<\Delta\}=\{V<v_0\}$, $\{T_e\le\Delta\}=\{V\le v_1\}$.
+Differentiating \eqref{eq:Nclosed} directly confirms this: by Lemma~\ref{lem:sizebias}, $c_4 c\sig f_{df+1}(v_0)v_0'=\Delta f_{df}(v_0)v_0'$ and $c_4 t_e\sig f_{df+1}(v_1)v_1'=\Delta f_{df}(v_1)v_1'$, so the derivative terms of the $F_{df+1}$ parts cancel those of the $\Delta F_{df}$ parts exactly.
+
+\emph{(b)} $N$ is not convex: the slope sequence $0,-1,+1$ is not monotone (at $t_d=t_e=s=1$, $g(0)=g(1)=1>g(2)=0$). Convexity holds for $\E|\Delta-W|$, which equals $N$ only where $\Prob(T_e\le\Delta)=1$, an empty set under Lemma~\ref{lem:chi}.
+What holds is unimodality. With $F_{\se}$ the distribution function of $\se$,
+\begin{equation}
+\label{eq:unimodal}
+\begin{aligned}
+    N'(\Delta)&=2F_{\se}(\Delta/c)-F_{\se}(\Delta/t_e)=F_{\se}(\Delta/c)\bigl[2-r(\Delta)\bigr],\\
+    r(\Delta)&=\frac{F_{\se}(\Delta/t_e)}{F_{\se}(\Delta/c)}\ge1 .
+\end{aligned}
+\end{equation}
+If $u\mapsto\log F_{\se}(e^{u})$ is strictly concave, $\log r(\Delta)$ is the difference of that function at two points a fixed distance $\log c-\log t_e>0$ apart, hence strictly decreasing in $\Delta$.
+The derivative of $\log F_{\se}(e^{u})$ is the elasticity $x f_{\se}(x)/F_{\se}(x)$ at $x=e^{u}$, and for the chi law $F_{\se}(x)=F_{df}(v)$, $v=df\,x^2/\sig^2$, with $x f_{\se}(x)=2v f_{df}(v)$, so it is twice the elasticity of $F_{df}$ at $v$, which decreases because
+\begin{equation}
+\label{eq:elasticity}
+    \frac{F_{df}(v)}{v f_{df}(v)}=\int_0^1\frac{f_{df}(vu)}{f_{df}(v)}\,du=\int_0^1 u^{df/2-1}e^{v(1-u)/2}\,du
+\end{equation}
+is strictly increasing in $v$.
+The elasticity of $F_{\se}$ thus falls from $df$ at $0^{+}$ to $0$ at infinity, $r$ decreases strictly from $r(0^{+})=(c/t_e)^{df}$ ($7.0\times10^{4}$ at $df=14$) to $1$, crosses $2$ once, and $N'$ is negative then positive.
+Setting $N'=0$ gives \eqref{eq:dstarfoc}, i.e.\ $\Prob(W<\Delta^{*})=\tfrac12-\tfrac{\varepsilon}{2}$ with $\varepsilon=\Prob(T_e>\Delta^{*})>0$.
+
+\emph{(c)} $\varepsilon=1-F_{df}(v_1(\Delta^{*}))$ is the $\chi^2_{df}$ tail beyond $\approx(c/t_e)^2\chi^2_{0.5,df}\approx5\,\chi^2_{0.5,df}$: $1.3\times10^{-4}$ at $(4,4)$, $1.2\times10^{-6}$ at $(8,4)$, $1.2\times10^{-8}$ at $(8,8)$, below double precision for $df\ge34$.
+To that accuracy $\Delta^{*}=\med(W)=c\,\med(\se)$ and Corollary~\ref{cor:centrings} gives \eqref{eq:dstar}, the last step being Wilson--Hilferty.
+For the peak, at $\Delta=\Delta^{*}$ the $\Delta$ term of \eqref{eq:Nclosed} is $\Delta^{*}N'(\Delta^{*})=0$ exactly, and regrouping the rest gives $N(\Delta^{*})=c_4 c\sig[1-2F_{df+1}(v_0^{*})]-c_4 t_e\sig[1-F_{df+1}(v_1^{*})]$; the second term is $O(\varepsilon)$ and $F_{df}(v_0^{*})=(1-\varepsilon)/2$ puts $v_0^{*}$ within $O(\varepsilon)$ of $\chi^2_{0.5,df}$, which is \eqref{eq:peak} since $c\,\sig=\Delta_0$.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.9\columnwidth}{!}{%
+\begin{tikzpicture}[>=latex,
+    zlab/.style={font=\small}, slab/.style={font=\scriptsize},
+    tk/.style={thick}, guide/.style={dashed, black!35, line width=0.4pt}]
+\begin{scope}
+  \draw[->,tk] (1.0,0) -- (6.1,0) node[right,zlab] {$\Delta$};
+  \draw[->,tk] (1.0,0) -- (1.0,2.45);
+  \node[slab,anchor=south,rotate=90] at (0.68,1.20) {$N(\Delta)\approx\E\bigl|\Delta-W\bigr|$};
+  \draw[tk,MidnightBlue] plot[domain=1.05:5.30,samples=120,smooth]
+     (\x,{1.72*sqrt(0.055+0.19*(\x-2.70)^2)});
+  \fill[MidnightBlue] (2.70,{1.72*sqrt(0.055)}) circle (1.7pt);
+  \node[slab,anchor=east,MidnightBlue] at (2.30,{1.72*sqrt(0.055)+0.36}) {minimum};
+  \draw[->,MidnightBlue] (2.34,{1.72*sqrt(0.055)+0.32}) -- (2.66,{1.72*sqrt(0.055)+0.08});
+\end{scope}
+\begin{scope}[yshift=-3.5cm]
+  \draw[->,tk] (1.0,0) -- (6.1,0) node[right,zlab] {$W=(t_d+t_e)\,\se$};
+  \fill[zoneGreen] plot[domain=1.30:2.70,samples=70,smooth]
+      (\x,{2.5/(\x/2.70)*exp(-(ln(\x/2.70))^2/(2*0.26^2))})
+      -- (2.70,0) -- (1.30,0) -- cycle;
+  \fill[zoneAmber] plot[domain=2.70:5.55,samples=90,smooth]
+      (\x,{2.5/(\x/2.70)*exp(-(ln(\x/2.70))^2/(2*0.26^2))})
+      -- (5.55,0) -- (2.70,0) -- cycle;
+  \draw[tk,black!70] plot[domain=1.30:5.55,samples=140,smooth]
+      (\x,{2.5/(\x/2.70)*exp(-(ln(\x/2.70))^2/(2*0.26^2))});
+  \node[slab] at (2.16,0.70) {$50\,\%$};
+  \node[slab] at (3.40,0.70) {$50\,\%$};
+\end{scope}
+\draw[guide] (2.70,-3.55) -- (2.70,2.55);
+\draw[guide] (3.05,-3.55) -- (3.05,2.55);
+\draw[tk] (2.70,-3.50) -- (2.70,-3.70);
+\draw[tk] (3.05,-3.50) -- (3.05,-3.70);
+\node[slab,anchor=north east,MidnightBlue] at (2.66,-3.76) {$\Delta^{*}=\med(W)$};
+\node[slab,anchor=north west] at (3.09,-3.76) {$\Delta_0=(t_d+t_e)\,\sig$};
+\end{tikzpicture}%
+}
+\caption{Why the optimum is a median. Where TOST's region cannot collapse, $N(\Delta)=\E|\Delta-W|$ has slope $2P(W<\Delta)-1$ and is minimized where the two tails of $W$ balance. The median of $W$ lies below $\Delta_0$, which centres $\se$ at its root-mean-square, because median $<$ mean $<$ RMS (Corollary~\ref{cor:centrings}); the ratio is $\sqrt{\chi^2_{0.5,df}/df}$, i.e.\ $2.4\,\%$ at $df=14$ and $0.6\,\%$ at $df=58$. The gap is drawn far wider than it is.}
+\label{fig:median}
+\end{figure}
+
+\begin{remark}[The peak]
+\label{rem:peak}
+Were $\sigma$ known and used by the tests, $\se$ would equal $\sig$, the critical values would be $z$ rather than $t$, and the width would vanish at $\Delta=(z_d+z_e)\sig$: $\iecr=1$.
+Everything below one in \eqref{eq:peak} is therefore the sampling variability of $s_p$.
+Since $\med(\chi^2_{df+1})-\med(\chi^2_{df})\approx1$ and the $\chi^2_{df+1}$ density at its median is $\approx1/\sqrt{4\pi df}$,
+\begin{equation}
+\label{eq:asym}
+    1-2F_{df+1}\bigl(\chi^2_{0.5,df}\bigr)\approx\frac{1}{\sqrt{\pi\,df}},\qquad
+    1-\iecr(\Delta^{*})\approx\frac{\Delta_0}{\dmax\sqrt{\pi\,df}},
+\end{equation}
+within $1.2\,\%$ of the exact value at every design of Table~\ref{tab:configs}; with equal groups the shortfall decays like $1/n$ ($0.073$ at $n=8$, $0.027$ at $20$, $0.010$ at $50$, $0.005$ at $100$).
+\end{remark}
+
+\begin{remark}[General form]
+\label{rem:general}
+Equal variances enter only in Lemma~\ref{lem:chi}. Proposition~\ref{prop:identity} and Theorem~\ref{thm:max}(a)--(b) need only $\hat\delta\perp(s_{pre}^2,s_{post}^2)$, a symmetric law for $\hat\delta$, a disagreement region symmetric in $\hat\delta$ and continuous laws of $W$ and $T_e$, so they hold at any variance ratio and for Welch tests, where the Satterthwaite $df$ makes $t_d,t_e$ random; there $\Prob(T_e\le\Delta^{*})$ can reach $0.993$ at $(8,4)$ with $\sigma_{post}/\sigma_{pre}=2$ and the maximizer separates from $\med(W)$ by about $0.4\,\%$, as \eqref{eq:dstarfoc} predicts (figures from the review-stage verification of the companion paper).
+The closed forms \eqref{eq:Nclosed}--\eqref{eq:dstar} do not survive: $df\,s_p^2$ becomes the weighted sum $\sigma_{pre}^2\chi^2_{n_{pre}-1}+\sigma_{post}^2\chi^2_{n_{post}-1}$, and $\sqrt{\E[\se^2]}$ becomes $\sigma_p\sqrt{1/n_{pre}+1/n_{post}}$ with $\sigma_p^2=\{(n_{pre}-1)\sigma_{pre}^2+(n_{post}-1)\sigma_{post}^2\}/df$, equal to $\sig$ only when the variances are equal or the groups balanced.
+\end{remark}
+
+\begin{remark}[Large samples]
+\label{rem:largen}
+With equal groups and $\sigma_{post}=\sigma_{pre}$, $\Delta_0/\sigma_{pre}$ is $1.17$ at $n=20$, $0.73$ at $50$, $0.51$ at $100$ and $0.16$ at $1000$: no margin fixed in $\sigma$ units is iECR-optimal across sample sizes, the analytic form of the large-$n$ caveat in \cite{Atindama2026ECR}.
+\end{remark}
+
+\subsection{Verification against Monte Carlo}
+\label{subsec:verify-opt}
+
+Table~\ref{tab:configs} compares \eqref{eq:dstar}--\eqref{eq:peak} with a fresh Monte Carlo sweep of $\Delta$ on the sufficient statistics $(\hat\delta,s_p^2)$ (20{,}000 replicates, 41 shifts on $[0,4\sigma_{pre}]$, step $0.02$ in $\Delta$, common random numbers): the maximizer matches to the sweep's resolution and the peak to three decimals at every design, and the finite-$\dmax$ double integral (which carries $R$) differs from the closed form by at most $10^{-4}$.
+Figures~\ref{fig:curves} and~\ref{fig:ceiling} show the full curves and the dependence on sample size.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{The iECR-maximizing margin and peak, equal variances, $\sigma_{pre}=1$, $\dmax=4$. CF: $1-N(\Delta^{*})/\dmax$ from \eqref{eq:Nclosed}; DI: direct double integral at finite $\dmax$ (includes $R$); MC: Monte Carlo sweep.}
+\label{tab:configs}
+\input{tables/tab_configs.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/iecr_closed_vs_mc.pdf}
+\caption{$\iecr(\Delta)$ at four designs: closed form (solid), double integral at $\dmax=4\sigma_{pre}$ (dashed), Monte Carlo (dots); vertical lines at $\Delta^{*}$ (solid) and $\Delta_0$ (dotted). The plateau at small $\Delta$ is the collapsed-TOST regime.}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/ceiling.pdf}
+\caption{(a) $\Delta^{*}/\Delta_0=\sqrt{\chi^2_{0.5,df}/df}$ and $1-1/(3df)$. (b) The achievable peak \eqref{eq:peak} for equal groups, with the Monte Carlo peaks of Table~\ref{tab:configs}; unequal designs are placed at their harmonic-mean group size, which fixes $\sig$ but not $df$.}
+\label{fig:ceiling}
+\end{figure}
+
+% ============================================================
+\section{Closed-Form Optima for the Four EAC Methods}
+\label{sec:methods}
+
+The four methods of \cite{Atindama2026ECR}, with margins fixed from the population pre-change parameters, are
+\begin{align}
+    \mathrm{EAC}_A&=\lambda\,\sigma_{pre}, &
+    \mathrm{EAC}_B&=\lambda_\%\,|\mu_{pre}|, \notag\\
+    \mathrm{EAC}_C&=ES\cdot c_{\chi}(n_{pre})\,\sigma_{pre}, &
+    \mathrm{EAC}_D&=d_{pre}\,(1-\rho), \notag\\
+    c_{\chi}(n_{pre})&=\sqrt{\frac{n_{pre}-1}{\chi^2_{\alpha_{\chi^2},\,n_{pre}-1}}},
+\label{eq:methods}
+\end{align}
+with $\chi^2_{\alpha_{\chi^2},\,n_{pre}-1}$ the lower-tail $0.05$ quantile, $d_{pre}$ the distance from $\mu_{pre}$ to the nearer specification limit and $\rho\in(0,1)$ the capability retention fraction.
+Every margin is a tuning constant times a scenario multiplier,
+\begin{equation}
+\label{eq:theta-g}
+\begin{aligned}
+    \Delta_M(\theta)&=\theta\,g_M,\\
+    (\theta,g)_A&=(\lambda,\sigma_{pre}), &
+    (\theta,g)_B&=(\lambda_\%,|\mu_{pre}|),\\
+    (\theta,g)_C&=(ES,c_{\chi}(n_{pre})\sigma_{pre}), &
+    (\theta,g)_D&=(1-\rho,d_{pre}),
+\end{aligned}
+\end{equation}
+so its iECR is $\iecr(\theta g_M)$ and every result of Section~\ref{sec:opt} transfers.
+
+\subsection{One Scenario}
+\label{subsec:single}
+
+For one scenario $\theta\mapsto\theta g_M$ is a bijection onto $(0,\infty)$, so each method attains $\Delta^{*}$ at
+\begin{equation}
+\label{eq:theta-single}
+\begin{aligned}
+    \theta_M^{*}&=\frac{\Delta^{*}}{g_M}:&
+    \lambda^{*}&=\frac{\Delta^{*}}{\sigma_{pre}},&
+    \lambda_\%^{*}&=\frac{\Delta^{*}}{|\mu_{pre}|},\\
+    &&ES^{*}&=\frac{\Delta^{*}}{c_{\chi}(n_{pre})\,\sigma_{pre}},&
+    \rho^{*}&=1-\frac{\Delta^{*}}{d_{pre}},
+\end{aligned}
+\end{equation}
+e.g.\ for Method~A under equal variances
+\begin{equation}
+\label{eq:lambda-star}
+    \lambda^{*}=(t_{1-\alpha_d/2,\,df}+t_{1-\alpha_e,\,df})\sqrt{\frac{1}{n_{pre}}+\frac{1}{n_{post}}}\sqrt{\frac{\chi^2_{0.5,\,df}}{df}} .
+\end{equation}
+All four peaks coincide at \eqref{eq:peak}: for one process the methods are four parameterizations of the same margin axis (Method~D requires $\Delta^{*}<d_{pre}$).
+
+\subsection{Many Scenarios}
+\label{subsec:grid-theta}
+
+The companion paper tunes each constant once over a set of scenarios $i=1,\ldots,I$. With $N_i$ the objective \eqref{eq:Nclosed} of scenario $i$ and $g_i$ the method's multiplier there, the remainder-free grid objective is
+\begin{equation}
+\label{eq:J}
+    J_M(\theta)=1-\frac{1}{I\,\dmax}\sum_{i=1}^{I}N_i(\theta g_i).
+\end{equation}
+
+\begin{theorem}[Grid-optimal tuning constant]
+\label{thm:tuning}
+Let $\theta_i^{*}=\Delta_i^{*}/g_i$. Every stationary point of $J_M$ satisfies
+\begin{equation}
+\label{eq:J-foc}
+\begin{aligned}
+    &\sum_{i=1}^{I}g_i\Bigl[2\,\Prob(W_i<\theta g_i)-\Prob(T_{e,i}\le\theta g_i)\Bigr]\\
+    &\quad=\sum_{i=1}^{I}g_i\Bigl[2F_{df_i}\bigl(v_{0,i}(\theta g_i)\bigr)-F_{df_i}\bigl(v_{1,i}(\theta g_i)\bigr)\Bigr]=0
+\end{aligned}
+\end{equation}
+and lies in $[\min_i\theta_i^{*},\,\max_i\theta_i^{*}]$.
+When every $\varepsilon_i=1-\Prob(T_{e,i}\le\theta g_i)$ is negligible, \eqref{eq:J-foc} reduces to
+\begin{equation}
+\label{eq:wmedian}
+    \sum_{i=1}^{I}g_i\,\Prob\Bigl(\frac{W_i}{g_i}<\theta\Bigr)=\frac12\sum_{i=1}^{I}g_i ,
+\end{equation}
+i.e.\ $\theta^{*}$ is the median of the $g$-weighted mixture of the laws of $W_i/g_i$.
+\end{theorem}
+
+\begin{proof}
+$\tfrac{d}{d\theta}N_i(\theta g_i)=g_iN_i'(\theta g_i)$ by Theorem~\ref{thm:max}(a); summing gives \eqref{eq:J-foc}.
+By Theorem~\ref{thm:max}(b) each $N_i'$ is negative below $\Delta_i^{*}$ and positive above, so every term of \eqref{eq:J-foc} is negative for $\theta<\min_i\theta_i^{*}$ and positive for $\theta>\max_i\theta_i^{*}$.
+With every $\varepsilon_i$ negligible, \eqref{eq:J-foc} is $\sum_i g_i[2\Prob(W_i/g_i<\theta)-1]=0$, whose left side is the distribution function of the weighted mixture.
+\end{proof}
+
+Uniqueness of the root is not guaranteed in general; it holds for all four methods on the companion paper's subset (Figure~\ref{fig:tuning}).
+The clip cannot be ignored for margins tight enough that $T_e>\theta g_i$ has appreciable probability; then \eqref{eq:J-foc}, not \eqref{eq:wmedian}, must be solved.
+
+\begin{proposition}[Shortfall from the oracle]
+\label{prop:shortfall}
+Let $J^{\mathrm{or}}=1-\tfrac{1}{I\dmax}\sum_i N_i(\Delta_i^{*})$. For every method and $\theta$,
+\begin{equation}
+\label{eq:shortfall}
+\begin{aligned}
+    J_M(\theta)&\le J^{\mathrm{or}},\\
+    J^{\mathrm{or}}-J_M(\theta^{*})&=\frac{1}{I\,\dmax}\sum_{i=1}^{I}\bigl[N_i(\theta^{*}g_i)-N_i(\Delta_i^{*})\bigr],
+\end{aligned}
+\end{equation}
+with equality if and only if $g_i\propto\Delta_i^{*}$ across the subset.
+\end{proposition}
+
+\begin{proof}
+$N_i(\Delta)\ge N_i(\Delta_i^{*})$ term by term, with equality in the sum iff $\theta^{*}g_i=\Delta_i^{*}$ for all $i$.
+\end{proof}
+
+The shortfall is a property of the multiplier: a method reaches the oracle across scenarios only if $g_i$ tracks $\Delta_i^{*}$, which by \eqref{eq:dstar} varies with $\sqrt{1/n_{pre}+1/n_{post}}$ and nothing else.
+
+\subsection{The Tuning Subset}
+\label{subsec:four}
+
+The tuning subset of \cite{Atindama2026ECR} ($n_{pre}\in\{8,20,30\}$, every feasible $n_{post}/n_{pre}$, 18 specification settings, $\sigma_{post}=\sigma_{pre}$, $\kappa=0.05$) has nine $(n_{pre},n_{post})$ pairs and $I=162$, with multipliers
+\begin{equation}
+\begin{aligned}
+    g_A&=1,\qquad g_B=\mu_{pre}\in[5.1,\,50.5],\\
+    g_C&=c_{\chi}(n_{pre})\in\{1.80,\,1.37,\,1.28\},\\
+    g_D&=d_{pre}\in\{2.375,\,4.75,\,9.5\},
+\end{aligned}
+\end{equation}
+and scenario optima $\Delta_i^{*}$ from $0.943$ at $(30,30)$ to $2.392$ at $(8,4)$, depending on the sample sizes only.
+Table~\ref{tab:tuning} and Figures~\ref{fig:tuning}--\ref{fig:tracking} give the solutions of \eqref{eq:J-foc}.
+Method~A: $\lambda^{*}=1.402$ is the equal-weight median of the nine laws of $W_i$ corrected for the clip (active materially only at $(8,4)$, where $P(T_e>\lambda^{*}\sigma_{pre})=0.10$); the clip-free value is $1.409$, below the mean $1.51$ of the $\Delta_i^{*}$ because the mixture is right-skewed.
+Method~B: $g_B$ varies tenfold while $\Delta_i^{*}$ ignores $\mu_{pre}$; $\lambda_\%^{*}=0.0370$, and at $m/\sigma=5$ the margin $\approx0.19\sigma$ lies below $T_e$ on essentially every dataset, so the clip-free weighted median $0.0432$ overshoots by $17\,\%$.
+Method~C: $g_C$ is largest at small $n_{pre}$, as is $\Delta_i^{*}$, so it partially tracks the oracle (normalized at $n=20$, $c_{\chi}(n)$ covers about $70\,\%$ of the log-range of $\Delta_0(n)$ over $n\in[4,30]$); $ES^{*}=0.985$ with the clip inactive, realized margins $1.77$, $1.35$, $1.26\,\sigma_{pre}$ at $n_{pre}=8,20,30$ against optima of $2.39$--$1.62$, $1.63$--$1.16$, $1.34$--$0.94$.
+Method~D: $g_D$ depends on the specification width, not on $n$; $1-\rho^{*}=0.175$ ($\rho^{*}=0.825$) puts the margin at $0.42$, $0.83$, $1.66\,\sigma_{pre}$, the narrow-specification scenarios sit in the collapsed-TOST regime, and the clip-free value $\rho=0.797$ is off by $16\,\%$.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.3pt}
+\caption{Grid-optimal tuning constants on the tuning subset ($I=162$, $\dmax=4\sigma_{pre}$). FOC solves \eqref{eq:J-foc}; w-med is the clip-free weighted median \eqref{eq:wmedian}; Sim.\ is the value in \cite{Atindama2026ECR} from its 15-point fine grid (Method~D: $1-\rho^{*}=1-0.83$). Peaks: closed form, double integral at finite $\dmax$, fresh Monte Carlo, and \cite{Atindama2026ECR}. Shortfall is $J^{\mathrm{or}}-J_M(\theta^{*})$ with $J^{\mathrm{or}}=0.954$.}
+\label{tab:tuning}
+\input{tables/tab_tuning.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/tuning_closed_vs_mc.pdf}
+\caption{Subset-mean iECR against each tuning constant: closed form \eqref{eq:J} (solid), double integral at finite $\dmax$ (dashed), Monte Carlo (dots; $4{,}000$ replicates, 41 shifts per scenario), optimum of \cite{Atindama2026ECR} (star), oracle $J^{\mathrm{or}}$ (horizontal). For Method~B at large $\lambda_\%$ the margins at $m/\sigma=50$ exceed $\dmax$ and $R$ becomes visible.}
+\label{fig:tuning}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.84\textwidth]{figs/tracking.pdf}
+\caption{Each point is one scenario of the tuning subset: its optimal margin $\Delta_i^{*}$ against the margin the method sets at its grid-optimal constant, $\theta^{*}g_i$. A method reaches the oracle only on the diagonal (Proposition~\ref{prop:shortfall}): A is flat, C's $\chi^2$ factor tilts toward the diagonal, B and D are spread by $\mu_{pre}$ and $d_{pre}$, which the optimum does not involve.}
+\label{fig:tracking}
+\end{figure*}
+
+Every peak lies below $J^{\mathrm{or}}=0.954$, by $0.023$ (C), $0.046$ (A), $0.112$ (D) and $0.117$ (B), in the order in which $g_i$ tracks $\Delta_i^{*}$.
+The gap that survives tuning is therefore the geometry of \eqref{eq:shortfall}, a joint property of each multiplier and the sample-size range, not a difference between construction philosophies; a margin $\Delta=\theta\,\sig$ has $g_i\propto\Delta_i^{*}$ up to the slowly varying factor $(t_d+t_e)\sqrt{\chi^2_{0.5,df}/df}$ and comes within $0.001$ of the oracle on this subset.
+
+% ============================================================
+\section{Comparison with the Simulation}
+\label{sec:compare}
+
+A direct Monte Carlo sweep of $\Delta$ at the eight designs of Table~\ref{tab:configs} (30{,}000 replicates, 61 shifts, step $0.1$), run during the review of the companion paper, found the argmax at $0.97\,\Delta_0$ on average and peaks of $0.927$, $0.954$, $0.972$, $0.981$, $0.953$, $0.968$, $0.891$, $0.968$; \eqref{eq:dstar} gives $\Delta^{*}/\Delta_0\in[0.967,0.994]$ and \eqref{eq:peak} gives $0.927$, $0.954$, $0.973$, $0.982$, $0.954$, $0.968$, $0.891$, $0.969$.
+The companion paper reports $\lambda^{*}=1.43$ ($0.908$), $\lambda_\%^{*}=0.039$ ($0.836$), $ES^{*}=1.00$ ($0.930$), $\rho^{*}=0.83$ ($0.842$) from 15-point fine grids; the closed-form constants $1.402$, $0.037$, $0.985$, $0.825$ lie within one grid step of these and inside the reported plateaus, and the peaks agree to three decimals (Table~\ref{tab:tuning}).
+At its baseline ($n_{pre}=n_{post}=20$; margins $0.95$, $1.50$, $2.06$, $2.51\,\sigma_{pre}$) the simulated iECRs $0.945$, $0.916$, $0.777$, $0.662$ are reproduced by \eqref{eq:Nclosed} as $0.945$, $0.916$, $0.776$, $0.664$.
+
+On the full cached grid (10{,}368 scenarios $\times$ 4 methods, $\sigma_{post}/\sigma_{pre}\in\{0.5,\ldots,2\}$), $N(\Delta)$ is evaluated by \eqref{eq:Nclosed} on the equal-variance rows and by exact sampling of the weighted-chi-square law of $s_p^2$ elsewhere, with no fitting.
+Across all 41{,}472 rows the closed form reproduces the cached iECR with root-mean-square deviation $0.0037$ (correlation $0.9996$; $0.0019$ on the equal-variance rows) and picks the same within-scenario winner in $99.1\,\%$ of scenarios (Table~\ref{tab:grid}, Figure~\ref{fig:grid}).
+The residual is Monte Carlo and trapezoid error of comparable size to the remainder $R$, which concentrates at $n_{pre}=4$ and at Method~C's widest margins, where it reaches $0.043$; integrating to $\dmax\ge6\sigma_{pre}$ removes it.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Mean iECR by method over the full factorial grid of \cite{Atindama2026ECR}: cached simulation against the closed form on each row's own design.}
+\label{tab:grid}
+\input{tables/tab_grid.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/grid_closed_vs_sim.pdf}
+\caption{Closed form against the cached simulation over the full grid. (a) Row-by-row agreement. (b) Residuals by method; the left tail is the remainder $R$ at $n_{pre}=4$ and at wide Method~C margins.}
+\label{fig:grid}
+\end{figure}
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The shift axis integrates away exactly, so iECR is, up to an affine map, the expected discrepancy between the margin and the random threshold separation $W$, with TOST's collapse accounted for by the clip; two margins with equal $N(\Delta)$ receive identical iECR however differently their ECR curves dip.
+This rests on the uniform weight over $\delta$: under a non-uniform weight the Gaussian does not cancel and curve shape survives, so varying the weight recovers what the scalar masks.
+The closed form turns the framework into a design formula: \eqref{eq:dstar} gives the margin to aim at and \eqref{eq:peak} the concordance it buys, from $\alpha_d$, $\alpha_e$, $n_{pre}$, $n_{post}$ and $\sigma_{pre}$ alone.
+$\Delta_0$ and $\Delta^{*}$ are interchangeable in practice (iECR gain $3\times10^{-5}$ to $1.2\times10^{-3}$ over Table~\ref{tab:configs}, $3\times10^{-3}$ at $(4,4)$), and $\Delta_0$ degrades more gracefully off the equal-variance slice (Remark~\ref{rem:general}); it is not, however, the maximizer.
+For the methods, Method~C's advantage after tuning is its $\chi^2$ factor accidentally approximating the sample-size dependence of $\Delta^{*}$, and Methods~B and~D are penalized because their margins scale with $\mu_{pre}$ and $d_{pre}$, which the concordance optimum does not involve; this is a statement about iECR, not about the merit of anchoring a margin to the mean or to capability.
+The obvious new method, $\Delta=\theta\,\sig$, is sample-size adaptive by construction.
+
+Limitations: the closed forms \eqref{eq:Nclosed}--\eqref{eq:peak} need normal data, equal variances and the pooled test, while \eqref{eq:identity} and \eqref{eq:dstarfoc} need much less; $R$ is small but not zero and grows with $\sig/\dmax$; the margins are conditional on population pre-change parameters, and sample-estimated margins make $\Delta$ dependent on $\se$; and the point-null D-test behind the large-$n$ caveat of Remark~\ref{rem:largen} would, if replaced by a minimum-effect gate, change the disagreement set and the identity with it.
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+The central quantity of the ECR framework has a closed form: the expected width of the window on which the two tests disagree, averaged over the chi law of the standard error.
+Its maximizer is, to within $10^{-4}$, the median of the threshold separation, $\Delta^{*}=(t_d+t_e)\,\sig\sqrt{\chi^2_{0.5,df}/df}$, and its peak falls short of one by $\approx\Delta_0/(\dmax\sqrt{\pi\,df})$.
+Each EAC method's grid-optimal constant solves one weighted quantile equation, and its shortfall from the scenario-wise optimum measures how well its multiplier tracks $\sqrt{1/n_{pre}+1/n_{post}}$.
+The closed forms reproduce the companion paper's simulation to within its own Monte Carlo error; the simulation validates the formulas, and the formulas now do the design.
+
+% ============================================================
+\section*{Relevant Notes}
+\paragraph{Author Contributions}
+\textbf{Emmanuel Atindama:} conceptualization; methodology; formal analysis; software; writing---original draft.
+\textbf{Huruy Asfha:} methodology; formal analysis; derivation and machine-checked verification of the closed form; writing---review and editing.
+\textbf{Qing Meng:} formal analysis; investigation; writing---review and editing.
+\textbf{Padraic Nagle:} conceptualization; methodology; supervision; project administration; writing---review and editing.
+All authors read and approved the final manuscript.
+
+\paragraph{Conflict of Interest Statement}
+All authors are employees of Bristol Myers Squibb, a pharmaceutical manufacturer to which the comparability methods discussed here are directly relevant. The authors declare no other conflicts of interest.
+
+\paragraph{Funding Statement}
+This work was supported by Bristol Myers Squibb. No external funding was received.
+
+\paragraph{Data Availability Statement}
+No new data were generated. The script producing all numbers, tables and figures (the Welch figures of Remark~\ref{rem:general} are quoted from the review-stage verification of the companion paper), the Lean~4 file and the cached grid are available from the corresponding author on reasonable request.
+
+\paragraph{Use of Artificial Intelligence}
+AI tools assisted with language editing and the numerical verification code; the derivations were developed and checked by the authors.
+
+\bibliography{ecr_refs}
+
+\end{document}

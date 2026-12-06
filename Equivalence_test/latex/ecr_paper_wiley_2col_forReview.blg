@@ -1,0 +1,48 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: ecr_paper_wiley_2col_forReview.aux
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+The style file: WileyNJD-AMA.bst
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+Database file #1: ecr_refs.bib
+You've used 38 entries,
+            2080 wiz_defined-function locations,
+            804 strings with 11617 characters,
+and the built_in function-call counts, 6996 in all, are:
+= -- 618
+> -- 278
+< -- 0
++ -- 120
+- -- 82
+* -- 767
+:= -- 1155
+add.period$ -- 54
+call.type$ -- 38
+change.case$ -- 3
+chr.to.int$ -- 0
+cite$ -- 38
+duplicate$ -- 353
+empty$ -- 744
+format.name$ -- 82
+if$ -- 1600
+int.to.chr$ -- 0
+int.to.str$ -- 38
+missing$ -- 34
+newline$ -- 159
+num.names$ -- 38
+pop$ -- 99
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 57
+stack$ -- 0
+substring$ -- 0
+swap$ -- 105
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 0
+while$ -- 38
+width$ -- 40
+write$ -- 455

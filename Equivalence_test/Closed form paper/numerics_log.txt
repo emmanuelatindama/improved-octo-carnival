@@ -1,0 +1,23 @@
+'created' timestamp seems very low; regarding as unix timestamp
+'modified' timestamp seems very low; regarding as unix timestamp
+[sanity] closed-form N vs brute quadrature: worst 1.49e-07; N' vs central difference: worst 7.06e-10
+[configs] ( 8, 8) df=14 D0=1.9530 D*=1.9064 eps=1.2e-08 cf*=0.9270 dq*=0.9270 MC argmax=1.903 MC peak=0.9270 MC@D*=0.9270
+[configs] (12,12) df=22 D0=1.5477 D*=1.5242 eps=1.3e-12 cf*=0.9537 dq*=0.9537 MC argmax=1.525 MC peak=0.9537 MC@D*=0.9537
+[configs] (20,20) df=38 D0=1.1733 D*=1.1630 eps=0.0e+00 cf*=0.9732 dq*=0.9732 MC argmax=1.161 MC peak=0.9731 MC@D*=0.9732
+[configs] (30,30) df=58 D0=0.9484 D*=0.9430 eps=0.0e+00 cf*=0.9825 dq*=0.9825 MC argmax=0.944 MC peak=0.9825 MC@D*=0.9824
+[configs] (20, 7) df=25 D0=1.6546 D*=1.6325 eps=4.2e-14 cf*=0.9535 dq*=0.9535 MC argmax=1.635 MC peak=0.9540 MC@D*=0.9540
+[configs] (12,24) df=34 D0=1.3163 D*=1.3034 eps=0.0e+00 cf*=0.9683 dq*=0.9683 MC argmax=1.303 MC peak=0.9684 MC@D*=0.9684
+[configs] ( 8, 4) df=10 D0=2.4744 D*=2.3915 eps=1.2e-06 cf*=0.8909 dq*=0.8910 MC argmax=2.398 MC peak=0.8906 MC@D*=0.8906
+[configs] (30,10) df=38 D0=1.3548 D*=1.3429 eps=0.0e+00 cf*=0.9691 dq*=0.9691 MC argmax=1.345 MC peak=0.9690 MC@D*=0.9690
+[tuning] oracle (scenario-specific Delta*) mean iECR: closed 0.9537, with remainder 0.9537
+[tuning] A: theta*=1.4024 (weighted-median 1.4085; paper 1.43) peak cf=0.9080 dq=0.9080 MC theta=1.4116 MC peak=0.9081 MC@theta*=0.9082 (paper 0.908); eps_max=1.0e-01; shortfall vs oracle 0.0457
+[tuning] B: theta*=0.0370 (weighted-median 0.0432; paper 0.039) peak cf=0.8363 dq=0.8364 MC theta=0.0379 MC peak=0.8359 MC@theta*=0.8364 (paper 0.836); eps_max=1.0e+00; shortfall vs oracle 0.1174
+[tuning] C: theta*=0.9851 (weighted-median 0.9853; paper 1.0) peak cf=0.9305 dq=0.9305 MC theta=0.9913 MC peak=0.9304 MC@theta*=0.9307 (paper 0.93); eps_max=4.6e-03; shortfall vs oracle 0.0232
+[tuning] D: theta*=0.1746 (weighted-median 0.2035; paper 0.17) peak cf=0.8419 dq=0.8420 MC theta=0.1786 MC peak=0.8421 MC@theta*=0.8420 (paper 0.842); eps_max=1.0e+00; shortfall vs oracle 0.1118
+[grid] C:/Users/atindame/OneDrive - Bristol Myers Squibb/Documents/Ongoing_projects/Equivalence_test/fac_cache.pkl: 41472 rows
+[grid] closed - simulated: RMS 0.0037, mean -0.0007, p95 0.0028, max 0.0430; corr 0.9996; winner agreement 99.1%; equal-variance RMS 0.0019
+        A: simulated 0.8723  closed 0.8718
+        B: simulated 0.7999  closed 0.7995
+        C: simulated 0.8219  closed 0.8206
+        D: simulated 0.8080  closed 0.8076
+done

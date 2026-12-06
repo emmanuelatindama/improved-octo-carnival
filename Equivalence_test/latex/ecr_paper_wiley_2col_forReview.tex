@@ -1,0 +1,1435 @@
+% !TeX program = xelatex
+% ============================================================
+% Wiley "New Journal Design" v5 template — Pharmaceutical Statistics.
+% MUST be compiled with XeLaTeX (uses fontspec + bundled Wiley fonts).
+% Class files live in this same folder (latex/): WileyNJDv5.cls, NJDnatbib.sty,
+%   NJDapacite.sty, LETTERSP.STY, wileyNJD-Harvard.bst, and Fonts/ (STIX).
+%   Because they sit in the compile directory, no TEXINPUTS setting is needed.
+% Reference style: AMA (superscript numbered, cited/ordered by first appearance, natbib). Design: STIX, TWO-column.
+% This is the primary Wiley (two-column) manuscript.
+% The plain-article (pdfLaTeX) version, kept as a reference backup, is ecr_paper.tex.
+% Two-column layout rules applied here:
+%   - Single-panel figures: one column (width=\columnwidth).
+%   - Figures with >=2 subplot columns and the wide decision-flow: span both columns (figure*, width=\textwidth).
+%   - Data tables: single column; when wide, use \footnotesize with a wrapping
+%     first column (p{..}) and stacked headers rather than spanning (table*),
+%     since a deferred full-width table* can strand/blank the column beneath it.
+% ============================================================
+\PassOptionsToPackage{sort&compress}{NJDnatbib}% sort and range-compress superscript citations, e.g. 1-3
+\documentclass[AMA,STIX2COL]{WileyNJDv5}
+
+% --- Math (class already provides amsthm + theorem environments) ---
+\usepackage{amsmath, amssymb, amsfonts}
+
+% --- Graphics / tables ---
+\usepackage{tikz}
+\usetikzlibrary{patterns, shapes.geometric, arrows.meta, positioning}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{booktabs}
+
+% Number headings only to subsubsection; leave \paragraph run-in headings
+% unnumbered (the class otherwise numbers them as e.g. 3.0.0.1).
+\setcounter{secnumdepth}{3}
+% graphicx, xcolor, url, caption, tabularx, hyperref are loaded by the class.
+
+% --- Float placement --------------------------------------------------------
+% The paper carries 24 floats over ~18 pages. With LaTeX's default float
+% parameters the queue backs up: floats drift out of the section that
+% introduces them, and a saturated page can strand an entire column (a blank
+% left-hand column). Relaxing the fractions lets a float settle on the page
+% where it is declared; \FloatBarrier at each section (placeins) stops floats
+% from crossing into a later section.
+
+\renewcommand{\topfraction}{0.82}         % max page fraction for top floats
+\renewcommand{\bottomfraction}{0.45}      % max page fraction for bottom floats
+\renewcommand{\textfraction}{0.16}        % min text fraction per page
+\renewcommand{\floatpagefraction}{0.72}   % how full a float page must be (< topfraction)
+\renewcommand{\dbltopfraction}{0.82}      % same, for full-width (figure*) floats
+\renewcommand{\dblfloatpagefraction}{0.72}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{3}
+\setcounter{dbltopnumber}{1}
+% The class sets every float separation to 24pt. With 23 floats that is roughly a
+% full column of accumulated white space, so I halve them to ~12pt (still a clear
+% visual break) and trim the caption skips.
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 3pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 3pt}
+
+\usepackage{placeins}
+% Extend the barrier to subsections so a float cannot slide past the subsection
+% that introduces it. Three headings in Section 5 are exempt and call
+% \NJDoldsubsection directly, because a barrier there would strand a column:
+% they follow either the full-width figure* (which LaTeX can only place at a
+% page top) or a large single-column float. Each has its own comment at the
+% call site; I keep this count in sync when I add or remove one.
+\let\NJDoldsubsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\NJDoldsubsection}
+
+% NOTE: WileyNJDv5 already defines the theorem environments used here
+% (definition, proposition, theorem, lemma, corollary, remark) via amsthm —
+% I must not redeclare them, nor load lmodern/inputenc/fontenc (XeLaTeX).
+
+% Zone colors for 2x2 tables
+\definecolor{zoneGreen}{HTML}{D5F5E3}    % concordant zones (good)
+\definecolor{zoneAmber}{HTML}{FDEBD0}    % gray zone (caution)
+\definecolor{zoneRed}{HTML}{FADBD8}      % paradox zone (bad)
+\definecolor{headerBlue}{HTML}{D6EAF8}   % header row/column
+
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+% The class defines \doi as a front-matter setter for the header DOI (unused here);
+% I repurpose it as the URL formatter the bibliography entries rely on.
+\renewcommand{\doi}[1]{\url{https://doi.org/#1}}
+
+% Pooled standard error: I use an upright multi-letter operator throughout.
+\newcommand{\se}{\mathrm{se}}
+
+% --- Journal / manuscript metadata (Wiley NJD front matter) ---
+\articletype{Research Article}%
+\received{}
+\revised{}
+\accepted{}
+\journal{Pharmaceutical Statistics}
+\volume{00}
+\copyyear{2026}
+\startpage{1}
+% \flushbottom (not \raggedbottom): forces every column to the full text height,
+% so residual space is distributed as small stretches rather than left as one
+% block of trailing white space at the foot of a column.
+\flushbottom
+
+\begin{document}
+
+\title{Equivalence Concordance Rate (ECR): A Framework for Comparing and Calibrating Equivalence Acceptance Criteria}
+
+\author[1]{Emmanuel Atindama}
+\author[1]{Huruy Asfha}
+\author[1]{Qing Meng}
+\author[1]{Padraic Nagle}
+
+
+\authormark{Atindama \textsc{et al.}}
+\titlemark{Equivalence Concordance Rate (ECR) Framework}
+
+\address[1]{\orgdiv{Global Statistics, MS\&T}, \orgname{Bristol Myers Squibb}}
+\corres{Padraic N., Emmanuel A. \email{Padraic.Nagle@bms.com, Emmanuel.Atindama@bms.com}}
+
+% ============================================================
+% ABSTRACT
+% ============================================================
+\abstract[Abstract]{%
+Assessing a manufacturing process change often involves demonstrating equivalence between the pre- and post-change processes.
+The two one-sided tests (TOST) procedure is a common way to do so, with the verdict hanging on a single number, the Equivalence Acceptance Criterion (EAC): set it too wide and a shifted process is wrongly accepted, set it too narrow and an acceptable process is wrongly rejected.
+Many methods for setting the margin coexist, yet they are seldom ranked by the \emph{coherence} of the decisions they induce.
+We introduce the \textbf{Equivalence Concordance Rate (ECR) framework}, which classifies the joint outcome of a difference test and a TOST via Monte Carlo simulation across process shifts and summarizes this outcome as three rates---the concordant (ECR), paradox (PR), and gray-zone (GZR) rates---and a single scalar, the integrated ECR (iECR), for ranking and calibrating \emph{any} margin.
+The diagnostic sweeps hypothetical shifts around an estimated process, hence suitable for a single comparability dataset.
+We illustrate this with a case study of four common EAC methods across a constrained factorial design (10{,}368 valid scenarios) and derive a closed-form off-center formulation of the capability-informed (Ppk) margin.
+Additionally, we quantify the drivers of margin performance: sample size dominates, followed by the method$\times$standard-deviation-ratio interaction.
+
+Finally, we provide an application of the framework to real manufacturing data in the appendix.
+}
+
+\keywords{equivalence, concordance, paradox, diagnostic, framework, process comparability, operating characteristics, Monte Carlo Simulation}
+
+\maketitle
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Pharmaceutical manufacturing process changes are commonly assessed for equivalence between the pre- and post-change processes via the two one-sided tests (TOST) procedure with a pre-specified margin (EAC) \cite{Schuirmann1987, Westlake1972, Wellek2010, FDA2022, ICH2004, Limentani2005}.
+Too wide a margin declares equivalence for significant process shifts; too narrow a margin fails to demonstrate it for processes that are comparable.
+Guidance such as ICH~Q5E specifies no single statistical method, and comparability may rest on analytical characterization alone.
+Nonclinical or clinical studies are warranted where analytical evidence cannot establish equivalent quality, safety, and efficacy \cite{ICH2004}.
+
+Existing operating-characteristic (OC) analyses rank equivalence procedures and margins by their error rates \cite{Stangler2019, Yassouridis2021}, and regulatory guidance and related literature recommend such risk-based justification \cite{EMA2021, Yu2017a, Yu2017b}.
+These score the equivalence test against an externally fixed standard of which true shifts are acceptable.
+They do not ask whether a separate difference test would \emph{agree} with that verdict, nor do they rank the \emph{construction methods} that generate margins\cite{Chatfield2009, Chatfield2011, Little2015, Burdick2013, BurdickEtAl2017CMC}.
+
+We employ the four-zone classification of joint difference/equivalence outcomes originated in three-sided testing \cite{Goeman2010} and related schemes \cite{Lakens2017, Lakens2018, Isager2024}.
+Conditional equivalence testing reaches the same conclusions by testing equivalence only after a non-significant difference test \cite{Campbell2018}, which forecloses the paradox rather than measuring it.
+Other works replace the margin decision instead: second-generation $p$-values \cite{Blume2018, Blume2019, Lakens2020}, data-dependent post-hoc margins \cite{Koobs2026}, and Bayesian HDI--ROPE comparisons \cite{Kruschke2018, Kruschke2017blog, Linde2023, Dienes2018}.
+However, they do not score margins by the coherence of their verdicts.
+The closest study \cite{Yassouridis2021} ranks candidate EAC \emph{values} by the equivalence test's false-acceptance and false-rejection rates.
+Those approaches classify a single dataset's zone or score a single EAC value; the ECR framework instead sweeps hypothetical shifts to benchmark a construction method's calibration as an operating characteristic.
+We instead rank the construction \emph{methods}, by their agreement with a difference test.
+
+We propose the \textbf{Equivalence Concordance Rate (ECR) framework} to fill this gap; relabeling the four zones as concordant-equivalent, gray zone, paradox, and concordant-different.
+We compute their \emph{frequencies} via Monte Carlo as a function of the true shift $\delta_{true}$, giving three diagnostic curves---concordant (ECR), paradox (PR), and gray-zone (GZR) rates---and a summary scalar, the integrated ECR (iECR).
+
+\paragraph{Contributions.}
+Our primary contribution is this framework: a method-agnostic diagnostic that scores how well \emph{any} margin supports coherent decisions and calibrates the tuning parameters to maximize iECR, with paradox and gray-zone trade-offs.
+By sweeping hypothetical shifts around an estimated process, a single comparability dataset is sufficient to benchmark any incumbent margin.\footnote{See application to real data in Appendix~\ref{app:real-data}}
+Three further contributions follow: (i)~a \emph{case study} of four common EAC methods at prespecified illustrative settings, with a proposed decision framework; (ii)~a closed-form, off-center formulation of the capability-informed margin, parameterized by a capability retention fraction $\rho\in(0,1)$ ($Ppk_{target}=\rho\,Ppk_{pre}$); and (iii)~a factorial ANOVA that identifies margin performance drivers\footnote{See Appendix~\ref{app:anova}.}.
+
+
+% ============================================================
+% 2. THE ECR FRAMEWORK
+% ============================================================
+\section{The Equivalence Concordance Rate (ECR) Framework}
+\label{sec:framework}
+
+A well-calibrated margin maximizes agreement between the two verdicts; the rate of disagreement---contradiction or inconclusiveness---measures its calibration.
+The ECR framework turns this intuition into a diagnostic of any candidate margin $\Delta$'s calibration quality and trade-offs.
+
+\subsection{Notation and Assumptions}
+\label{sec:prelim}
+
+Consider a manufacturing process before and after a change, with
+\begin{equation}
+    X_i \sim \mathcal{N}(\mu_{pre},\,\sigma_{pre}^2), \qquad i = 1,\ldots,n_{pre},
+\end{equation}
+\begin{equation}
+    Y_j \sim \mathcal{N}(\mu_{pre} + \delta_{true},\,\sigma_{post}^2), \qquad j = 1,\ldots,n_{post},
+\end{equation}
+where $\mu_{pre}$ and $\sigma_{pre}$ are the pre-change mean and standard deviation and $\delta_{true}$ is the \emph{true} (unknown) mean shift caused by the change.
+The product attribute is subject to two-sided specification limits $[LSL,\, USL]$\footnote{Specification limits may not apply to every process-change attribute. They are used only by the Ppk-Informed margin (Method~D).}.
+We write $\mu_{post} = \mu_{pre} + \delta_{true}$ for the post-change mean.
+A bare $\delta$ denotes a generic candidate shift, used where we quantify over possible shifts (Section~\ref{sec:methods}, Appendix~\ref{app:proofs}); $\delta_{true}$ is the single realized value.
+
+Two hypothesis tests are applied to each two-sample dataset:
+
+A \emph{difference test} (D-test), a two-sided $t$-test at level $\alpha_d$:
+\begin{align}
+    H_0\colon \mu_{post} - \mu_{pre} = 0 \quad \text{vs} \quad H_a\colon \mu_{post} - \mu_{pre} \neq 0.
+\end{align}
+An \emph{equivalence test} (E-test), the TOST procedure at level $\alpha_e$, with margin $\pm\Delta$:
+\begin{align}
+    H_0\colon |\mu_{post} - \mu_{pre}| \geq \Delta \quad \text{vs} \quad H_a\colon |\mu_{post} - \mu_{pre}| < \Delta,
+\end{align}
+where $\Delta > 0$ is the equivalence acceptance criterion (EAC).
+
+Both tests are computed from the estimated mean difference $\hat\delta = \bar{Y} - \bar{X}$ and the pooled standard error
+\begin{equation}
+\begin{aligned}
+    \se &= s_p\,\sqrt{1/n_{pre} + 1/n_{post}}, \\[2pt]
+    s_p &= \sqrt{\frac{(n_{pre}-1)\,s_{pre}^2 + (n_{post}-1)\,s_{post}^2}{n_{pre} + n_{post} - 2}},
+\end{aligned}
+\end{equation}
+with $df = n_{pre} + n_{post} - 2$.
+Observations are assumed independent and normally distributed with equal\footnote{We violate this property in Section~\ref{subsec:robustness} with $\sigma_{post}/\sigma_{pre} \in \{0.5,\ldots,2.0\}$ to test robustness.} population variances $\left(\sigma_{post}/\sigma_{pre} \approx 1\right)$, and $\alpha_d = \alpha_e = 0.05$ unless stated otherwise.
+
+\subsection{Decision Matrix and Diagnostic Rates}
+\label{subsec:decision-matrix}
+
+The joint outcome of the two tests on the same data falls into one of four mutually exclusive zones (Table~\ref{tab:decision-matrix}).
+This cross-classification appears in three-sided testing \cite{Goeman2010} and the combined significance/equivalence schemes of \cite{Lakens2017, Isager2024}.
+Our contribution is to turn it into an operating characteristic of the joint procedure, estimating the four zone probabilities by Monte Carlo at each shift $\delta_{true}$ to obtain the ECR, GZR, and PR curves:
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{}m{2.3cm} | >{\centering\arraybackslash}m{2.6cm} | >{\centering\arraybackslash}m{2.6cm}}
+\toprule
+ & \cellcolor{headerBlue}\textbf{E-test pass}\newline{\small (equivalence concluded)} & \cellcolor{headerBlue}\textbf{E-test fail}\newline{\small (equivalence not concluded)} \tabularnewline
+\midrule
+\cellcolor{headerBlue}\textbf{D-test: accept $H_0$}\newline{\small (no significant difference)}
+  & \cellcolor{zoneGreen}$Z_1$~~{\large\checkmark}\newline{\small Concordant-equivalent}
+  & \cellcolor{zoneAmber}$Z_2$~~{\large ?}\newline{\small Gray zone} \tabularnewline
+\midrule
+\cellcolor{headerBlue}\textbf{D-test: reject $H_0$}\newline{\small (significant difference)}
+  & \cellcolor{zoneRed}$Z_3$~~{\large !}\newline{\small Paradox}
+  & \cellcolor{zoneGreen}$Z_4$~~{\large\checkmark}\newline{\small Concordant-different} \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Decision matrix notation. $Z_1$--$Z_4$ denote zone counts from $N$ Monte Carlo replicates.}
+\label{tab:decision-matrix}
+\end{table}
+
+From this classification we define three diagnostics:
+\begin{align*}
+    &ECR = (Z_1 + Z_4) / N  && \text{(concordant decisions)} \\
+    &PR  = Z_3 / N          && \text{(paradox: verdicts conflict)} \\
+    &GZR = Z_2 / N           && \text{(gray zone: inconclusive)}
+\end{align*}
+By construction $ECR + PR + GZR = 1$ at every shift.
+Elevated $PR$ indicates a margin wide relative to detectability; elevated $GZR$, a margin that is too narrow or underpowered for a decisive outcome.
+
+These rates are \emph{not} the false-acceptance/false-rejection operating characteristics of the equivalence test alone \cite{Stangler2019, Yassouridis2021}, which judge a single TOST decision against the ground truth.
+Because the difference test has a point null ($H_0\colon \delta_{true} = 0$) and flags \emph{any} detectable shift, a paradox can arise even when TOST \emph{correctly} declares equivalence for a shift inside the margin: $PR$ measures \emph{disagreement}, not a false-acceptance rate.
+ECR references statistical \emph{detectability}; where a defensible relevance threshold exists it should be used directly, otherwise the difference test is a stand-in whose validity weakens at large $n$\footnote{See Appendix~\ref{app:overpowered}}.
+
+The two disagreement modes are opposite directions of decision risk: a paradox is the \emph{consumer's-risk} direction, a gray zone the \emph{producer's-risk} direction (an acceptable process left unconfirmed, a cost to the manufacturer \cite{Montgomery2019}).
+Reporting them separately lets a practitioner weigh both.
+Neither is intrinsically an error \cite{Lakens2017, Kruschke2018}: an elevated $PR$ need not mean a practically harmful change, which follows only insofar as the point-null test is a defensible relevance standard.\footnote{Section~\ref{sec:discussion} discusses a practical-relevance gate that restores that reading at large $n$.}
+
+% ============================================================
+% I disabled this schematic of the disagreement zones on the |dhat| axis.
+% I am keeping it here pending a decision on whether to include it.
+% To bring it back I change \iffalse to \iftrue (or delete the
+% \iffalse/\fi pair) and restore the cross-reference in the
+% paragraph above, i.e. "take a simple analytic form
+% (Figure~\ref{fig:zones}): the difference test detects ...".
+% ============================================================
+\iffalse
+\paragraph{What sets the disagreement zones.}
+Both tests use the same $\hat\delta$ and standard error $\se$, so the zone boundaries take a simple analytic form.
+When $|\hat\delta| > t_{d}\,\se$, the D-test is significant ($t_d = t_{1-\alpha_d/2,\,df}$).
+Likewise, when $|\hat\delta| < \Delta - t_{e}\,\se$, the E-test concludes equivalence ($t_e = t_{1-\alpha_e,\,df}$).
+The four zones of Table~\ref{tab:decision-matrix} follow: the tests agree when $|\hat\delta|$ falls below both thresholds or above both, and conflict when it falls between them.
+Both thresholds move with $\se$, which is why the standard error, and hence the sample size, dominates ECR behavior (Section~\ref{subsec:robustness}).
+
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[>=latex,
+    zlab/.style={font=\small}, slab/.style={font=\scriptsize},
+    tk/.style={thick}, guide/.style={dashed, black!35, line width=0.4pt}]
+% ---------- (a) paradox regime: a = 2.0, t_e*se = 1.7, Delta = 6.0 -> b = 4.3
+\begin{scope}
+  \fill[zoneGreen] (0,0) rectangle (2,0.55);
+  \fill[zoneRed]   (2,0) rectangle (4.3,0.55);
+  \fill[zoneGreen] (4.3,0) rectangle (7.3,0.55);
+  \draw[black!30, line width=0.4pt] (0,0) rectangle (7.3,0.55);
+  \draw[guide] (2,0.55) -- (2,1.72);   \draw[guide] (4.3,0.55) -- (4.3,1.72);
+  \draw[->,tk] (0,0) -- (7.9,0) node[right,zlab] {$|\hat\delta|$};
+  \draw[tk] (0,0) -- (0,0.55);
+  \draw[tk] (2,0) -- (2,-0.16);        \draw[tk] (4.3,0) -- (4.3,-0.16);
+  \draw[dotted, black!60, line width=0.9pt] (6,0.02) -- (6,0.53);
+  \draw[dotted, black!60, line width=0.9pt] (6,0) -- (6,-0.16);
+  \node[zlab] at (1.0,0.275) {$Z_1$};  \node[zlab] at (3.15,0.275) {$Z_3$};
+  \node[zlab] at (5.1,0.275) {$Z_4$};
+  \draw[tk,|-|] (0,1.15) -- (4.3,1.15);
+  \node[slab,anchor=west,fill=white,inner sep=1.5pt] at (0.12,1.38)
+      {TOST: equivalent ($|\hat\delta|<b$)};
+  \draw[tk,|->] (2,1.72) -- (7.9,1.72);
+  \node[slab,anchor=west] at (4.7,1.95) {D-test: significant ($|\hat\delta|>a$)};
+  \draw[<->] (2,2.42) -- (4.3,2.42);
+  \node[slab,anchor=west] at (4.45,2.42) {overlap $=\Delta-(t_d+t_e)\,\se$};
+  \node[zlab,below] at (2,-0.18) {$a$};  \node[zlab,below] at (4.3,-0.18) {$b$};
+  \node[zlab,below] at (6,-0.18) {$\Delta$};
+  \node[anchor=west,font=\small\bfseries] at (0,3.15)
+      {(a)\; $\Delta>(t_d+t_e)\,\se$: only the paradox is reachable};
+\end{scope}
+% ---------- (b) gray-zone regime: same a and t_e*se, Delta = 2.4 -> b = 0.7
+\begin{scope}[yshift=-4.6cm]
+  \fill[zoneGreen] (0,0) rectangle (0.7,0.55);
+  \fill[zoneAmber] (0.7,0) rectangle (2,0.55);
+  \fill[zoneGreen] (2,0) rectangle (7.3,0.55);
+  \draw[black!30, line width=0.4pt] (0,0) rectangle (7.3,0.55);
+  \draw[guide] (0.7,0.55) -- (0.7,1.72); \draw[guide] (2,0.55) -- (2,1.72);
+  \draw[->,tk] (0,0) -- (7.9,0) node[right,zlab] {$|\hat\delta|$};
+  \draw[tk] (0,0) -- (0,0.55);
+  \draw[tk] (0.7,0) -- (0.7,-0.16);      \draw[tk] (2,0) -- (2,-0.16);
+  \draw[dotted, black!60, line width=0.9pt] (2.4,0.02) -- (2.4,0.53);
+  \draw[dotted, black!60, line width=0.9pt] (2.4,0) -- (2.4,-0.52);
+  \node[zlab] at (0.35,0.275) {$Z_1$};   \node[zlab] at (1.35,0.275) {$Z_2$};
+  \node[zlab] at (4.65,0.275) {$Z_4$};
+  \draw[tk,|-|] (0,1.15) -- (0.7,1.15);
+  \node[slab,anchor=west,fill=white,inner sep=1.5pt] at (0.85,1.15)
+      {TOST: equivalent ($|\hat\delta|<b$)};
+  \draw[tk,|->] (2,1.72) -- (7.9,1.72);
+  \node[slab,anchor=west] at (2.15,1.95) {D-test: significant ($|\hat\delta|>a$)};
+  \draw[<->] (0.7,2.42) -- (2,2.42);
+  \node[slab,anchor=west] at (2.15,2.42) {gap $=(t_d+t_e)\,\se-\Delta$};
+  \node[zlab,below] at (0.7,-0.18) {$b$}; \node[zlab,below] at (2,-0.18) {$a$};
+  \node[zlab,below] at (2.4,-0.54) {$\Delta$};
+  \node[anchor=west,font=\small\bfseries] at (0,3.15)
+      {(b)\; $\Delta<(t_d+t_e)\,\se$: only the gray zone is reachable};
+  \node[anchor=west,slab] at (0,-1.25)
+      {$a=t_d\,\se$, \quad $b=\Delta-t_e\,\se$};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{The disagreement zones on the $|\hat\delta|$ axis: overlap of the D-test and
+         TOST spans gives a paradox~($Z_3$), a gap between them a gray zone~($Z_2$).
+         Drawn to scale for $t_d\,\se=2$, $t_e\,\se=1.7$, with $\Delta=6$
+         in~(a) and $\Delta=2.4$ in~(b).}
+\label{fig:zones}
+\end{figure}
+\fi
+% ============================================================
+% END disabled figure
+% ============================================================
+
+\subsection{The ECR Curve: $ECR(\delta_{true}/\sigma_{pre})$}
+\label{subsec:ecr-curve}
+
+Both tests are computed from the same $\hat\delta$ and $\se$, so their decision thresholds are set by two critical values of the Student $t$ distribution with $df = n_{pre} + n_{post} - 2$: $t_d = t_{1-\alpha_d/2,\,df}$ for the two-sided D-test and $t_e = t_{1-\alpha_e,\,df}$ for each one-sided test of the TOST pair.
+The D-test is significant when $|\hat\delta| > t_d\,\se$, and the E-test concludes equivalence when $|\hat\delta| < \Delta - t_e\,\se$.
+
+The ECR curve traces the proportion of concordant decisions against the standardized true shift:
+\begin{itemize}
+    \item \emph{Small shifts} ($\delta_{true} \ll \Delta$): no difference is detected and, when TOST is adequately powered, equivalence is concluded; the outcome is predominantly $Z_1$ and $ECR$ approaches $1-\alpha_d$.
+    \item \emph{Large shifts} ($\delta_{true} \gg \Delta$): a difference is detected and equivalence is not concluded; again the tests agree and $ECR \approx 1$.
+    \item \emph{Intermediate shifts}: $\hat\delta$ falls between the two thresholds, the tests frequently disagree, and the curve dips---near, but not exactly at, $\delta_{true} = \Delta$, since the disagreement window is bounded by $t_d\,\se$ and $\Delta - t_e\,\se$, not by $\Delta$ itself.
+\end{itemize}
+The dip is the diagnostic signature of the method.
+
+\paragraph{The integrated ECR (iECR).}
+For ranking, we define the \emph{integrated ECR} as the average height of the ECR curve over the standardized shift range.
+With $u = \delta_{true}/\sigma_{pre}$ and $u_{max} = \delta_{max}/\sigma_{pre}$,
+\begin{align}
+    iECR = \frac{1}{u_{max}} \int_0^{u_{max}} ECR(u) \, du.
+\end{align}
+A higher iECR indicates better calibration, ranking methods by a single scalar.
+The same integral applied to $GZR(u)$ and $PR(u)$ yields $iGZR$ and $iPR$, the complementary ranking scalars reported alongside $iECR$ in Tables~\ref{tab:ranking} and~\ref{tab:uncond}.
+
+
+% ============================================================
+% 3. EAC METHODS (CASE STUDY)
+% ============================================================
+\section{EAC Methods}
+\label{sec:methods}
+
+To demonstrate the framework end-to-end, we apply it to four commonly used methods for computing the EAC.
+Each encodes a different philosophy of a tolerable shift: process variability (A), the process mean (B), an assumed effect size with a finite-sample variability correction (C), and process capability (D).
+
+\paragraph{Method~A: $\sigma$-Scaled.}
+\begin{align}
+    \mathrm{EAC}_A = \lambda \cdot \sigma_{pre}
+\end{align}
+The margin scales linearly with pre-change variability by a pre-specified $\lambda$.
+The FDA draft Tier-1 criterion set it at $1.5\,\sigma_R$ for biosimilar analytical similarity \cite{FDA2017AnalyticalSimilarity, WangChow2017}\footnote{That 2017 draft was withdrawn in 2018 \cite{FDA2018WithdrawalNotice}.}; no application-agnostic basis for choosing $\lambda$ existed before the ECR framework.
+
+
+\paragraph{Method~B: Percent-of-Mean.}
+\begin{align}
+    \mathrm{EAC}_B = \lambda_\% \cdot |\mu_{pre}|
+\end{align}
+This margin is a fixed percentage of the process mean.
+Mean-referenced criteria are well established in pharmaceutical practice (e.g.\ bioequivalence \cite{ICH2024M13A}).
+In $\sigma$ units the margin is $\lambda_\%\,\mu_{pre}/\sigma_{pre}$, so it tracks the process mean rather than variability.
+It is therefore too wide at large $\mu_{pre}/\sigma_{pre}$ and too tight at small values.\footnote{This swing is why it sits at the lower end of the grid comparison in Section~\ref{subsec:method-ranking}.}
+
+\paragraph{Method~C: Effect-Size-Based.}
+\begin{align}
+    \mathrm{EAC}_C = ES \cdot \hat{\sigma}_{upper}, \qquad
+    ES = \frac{\delta_{assumed}}{\sigma_{pre}}, \notag \\
+    \hat{\sigma}_{upper} = \sqrt{\frac{(n_{pre}-1)s_{pre}^2}{\chi^2_{\alpha_{\chi^2},\,n_{pre}-1}}}
+\end{align}
+Here $\delta_{assumed}$ is the analyst's \emph{a priori} assumed shift, a tuning parameter distinct from the true shift $\delta_{true}$.
+The bound $\hat{\sigma}_{upper}$ replaces $\sigma_{pre}$ with its $(1-\alpha_{\chi^2})$-level upper confidence bound, which accounts for sampling variability \cite[Sec.~9.4.1]{BurdickEtAl2017CMC} and \cite{WangChow2017}.
+A smaller $\alpha_{\chi^2}$ inflates $\hat{\sigma}_{upper}$, widening the margin; the factor approaches 1 as $n_{pre}$ grows.\footnote{At $\alpha_{\chi^2}=0.05$ it is $\approx1.6\times$ at $n_{pre}=10$ and $\approx1.3\times$ at $n_{pre}=30$.}
+The margin is a product of a judgment ($ES$) and an estimate ($s_{pre}$), so an error in either scales the whole margin.
+
+
+\begin{remark}[Relationship to Method~A ($\sigma$-Scaled)]
+\label{rem:C-vs-A}
+Set $c = \sqrt{\frac{n_{pre}-1}{\chi^2_{\alpha_{\chi^2},\,n_{pre}-1}}} \geq 1$ and evaluate $\hat{\sigma}_{upper}$ at $s_{pre} = \sigma_{pre}$:
+\[
+\mathrm{EAC}_C = \underbrace{ES}_{\lambda} \cdot \underbrace{\sigma_{pre} \cdot c}_{\hat{\sigma}_{upper}} \;\xrightarrow{n_{pre}\to\infty}\; \underbrace{ES}_{\lambda} \cdot \sigma_{pre} = \mathrm{EAC}_A.
+\]
+With $ES = \lambda$, Method~C is Method~A inflated by $c$: it widens the margin to absorb sampling variability from finite data, where Method~A takes $\sigma_{pre}$ at face value.
+Outside the simulation $\sigma_{pre}$ is itself estimated, so $\mathrm{EAC}_C = ES\cdot s_{pre}\cdot c$ and the identity holds as a probability limit.
+\end{remark}
+
+\paragraph{Method~D: Ppk-Informed.}
+Unlike the preceding methods, Method~D anchors the margin to process capability via the performance index $Ppk$ \cite{Montgomery2019, BurdickEtAl2017CMC}.
+The closed-form expression, off-center generalization, and derivation below are contributions of this paper.
+Given a target capability $Ppk_{target}$ to be maintained after the change, the largest absorbable mean shift defines the margin (Corollary~\ref{cor:ppk-offcenter}).
+
+\begin{definition}[Process Performance Index]
+\label{def:ppk}
+For a process with mean $\mu$ and standard deviation $\sigma$ within limits $[LSL,\, USL]$,
+\begin{align}
+\label{eq:ppk-def}
+Ppk = \min\!\left(\frac{USL - \mu}{3\,\sigma},\;\frac{\mu - LSL}{3\,\sigma}\right).
+\end{align}
+\end{definition}
+
+\begin{proposition}[Ppk-Informed EAC (Centered Case)]
+\label{prop:ppk-centered}
+Consider a centered pre-change process with mean $\mu_{pre}$, standard deviation $\sigma_{pre}$, and specification limits $[LSL,\, USL]$.
+Write $S = (USL - LSL)/2$ for the specification half-width.
+Suppose the process undergoes a mean shift $\delta$ with unchanged variance, $\sigma_{post} = \sigma_{pre}$.\footnote{Mirroring the equal-variance assumption of the two tests, this lets the post-change capability be written in terms of the known $\sigma_{pre}$; Section~\ref{sec:results} relaxes it to probe robustness.}
+Then the largest tolerable shift for which $Ppk_{post} \geq Ppk_{target}$ is
+\begin{align}
+\label{eq:eac-ppk}
+\mathrm{EAC}_D = \max\!\left(S - 3\cdot Ppk_{target}\cdot\sigma_{pre},\;\; 0\right).
+\end{align}
+\end{proposition}
+
+\begin{corollary}[Off-Center Correction]
+\label{cor:ppk-offcenter}
+When $\mu_{pre} \neq \frac{USL + LSL}{2}$, the process sits closer to one specification limit than the other.
+The relevant distance is then not $S$ but $d_{pre}$, the distance from $\mu_{pre}$ to the nearest specification limit,
+\begin{align*}
+d_{pre} = \min(USL - \mu_{pre},\;\mu_{pre} - LSL) \leq S.
+\end{align*}
+For $Ppk_{target} < Ppk_{pre}$, the Ppk-Informed EAC that guarantees $Ppk_{post} \geq Ppk_{target}$ regardless of shift direction is then
+\begin{align}
+\label{eq:eac-robust}
+\boxed{\;\mathrm{EAC}_D = \max\!\left(d_{pre} - 3\,Ppk_{target}\,\sigma_{pre},\; 0\right).\;}
+\end{align}
+This robust form reduces to~\eqref{eq:eac-ppk} when the process is centered ($d_{pre} = S$).
+The clip at zero carries no capability guarantee: once $Ppk_{target} \geq Ppk_{pre}$ the target is unmet even at $\delta = 0$, so $\mathrm{EAC}_D = 0$ records infeasibility (Remark~\ref{rem:ppk-practical}).
+The guarantee is also conditional on an unchanged spread; if $\sigma_{post} > \sigma_{pre}$, $Ppk_{post} \geq Ppk_{target}$ can fail even for a shift within the margin.
+\end{corollary}
+
+\noindent The proofs of Proposition~\ref{prop:ppk-centered} and Corollary~\ref{cor:ppk-offcenter} are shown in Appendix~\ref{app:proofs}.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[>=latex, scale=0.78]
+  % feasible region (triangle under the sloped line)
+  \fill[zoneGreen] (0,0) -- (0,4) -- (6,0) -- cycle;
+  % infeasible region (beyond Ppk_pre, margin clipped to zero)
+  \fill[zoneRed] (6,0) rectangle (8,4);
+
+  % axes
+  \draw[->,thick] (-0.2,0) -- (8.6,0) node[right] {$Ppk_{target}$};
+  \draw[->,thick] (0,-0.2) -- (0,4.8) node[above] {$\mathrm{EAC}_D$};
+
+  % EAC_D curve: decreasing line then clipped flat at zero
+  \draw[very thick, blue] (0,4) -- (6,0);
+  \draw[very thick, blue] (6,0) -- (8,0);
+
+  % d_pre on y-axis
+  \draw[dashed] (0,4) -- (-0.12,4);
+  \node[left] at (-0.12,4) {$d_{pre}$};
+
+  % feasibility boundary at Ppk_pre (EAC_D = 0 here)
+  \draw[dashed] (6,0) -- (6,4);
+  \fill (6,0) circle (2.2pt);
+  \node[font=\small, anchor=west] (lblpre) at (6.1,-0.7) {$Ppk_{pre}=d_{pre}/(3\sigma_{pre})$};
+  \draw[->, gray] (lblpre.north west) -- (6,-0.05);
+
+  % retention-fraction operating point (rho = 0.8 shown)
+  \draw[dashed, gray] (4.8,0) -- (4.8,0.8) -- (0,0.8);
+  \fill (4.8,0.8) circle (2.2pt);
+  \node[font=\small, anchor=east] (lblrho) at (3.6,-0.7) {$\rho\,Ppk_{pre}$};
+  \draw[->, gray] (lblrho.north east) -- (4.8,-0.05);
+  \node[left] at (-0.12,0.8) {$d_{pre}(1-\rho)$};
+
+  % region labels
+  \node at (2.0,1.4) {\small feasible ($\mathrm{EAC}_D>0$)};
+  \node[align=center] at (7.0,2.2) {\small infeasible\\[-2pt]\small ($\mathrm{EAC}_D=0$)};
+\end{tikzpicture}%
+}
+\caption{$\mathrm{EAC}_D$ vs.\ $Ppk_{target}$: infeasible once $Ppk_{target}\!\geq\!Ppk_{pre}$; $\rho=0.8$ marks the default operating point.}
+\label{fig:feasibility}
+\end{figure}
+
+\begin{remark}[Feasibility Boundary and Capability Retention]
+\label{rem:ppk-practical}
+The robust margin~\eqref{eq:eac-robust} decreases linearly in $Ppk_{target}$ and vanishes once
+\begin{align}
+\label{eq:feasibility}
+Ppk_{target} \;\geq\; \frac{d_{pre}}{3\,\sigma_{pre}} \;=\; Ppk_{pre},
+\end{align}
+beyond which no usable margin exists (Figure~\ref{fig:feasibility}).
+Above the boundary the target fails even at zero shift.
+To retain a usable margin we scale by a \emph{capability retention fraction} $\rho \in (0,1)$, setting $Ppk_{target} = \rho\,Ppk_{pre}$:
+\begin{align}
+\label{eq:eac-rho}
+\mathrm{EAC}_D = \max\!\bigl(d_{pre} - 3\rho\,Ppk_{pre}\,\sigma_{pre},\;0\bigr) = d_{pre}\,(1 - \rho).
+\end{align}
+All experiments adopt $\rho = 0.8$ unless stated otherwise.
+A fixed quality or business target such as $Ppk_{target} = 1.33$ may be used instead when a specific capability requirement applies.
+\end{remark}
+
+% ============================================================
+% 4. EXPERIMENTAL SETUP
+% ============================================================
+\section{Experimental Setup}
+\label{sec:setup}
+\subsection{Monte Carlo Simulation Engine}
+\label{subsec:engine}
+
+Consider a pre-change population from $\mathcal{N}(\mu_{pre},\sigma_{pre}^2)$, specification limits $[LSL,\,USL]$, and a pre-change sample size $n_{pre}$.
+Each method's margin $\Delta_M$ is computed from these pre-change parameters, once per scenario.
+No margin uses a simulated sample.
+
+For a fixed $\Delta_M$, the engine performs the following $N_{sim}$ times at each shift $\delta_{true}$:
+\begin{enumerate}
+    \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item Draw $n_{pre}$ observations from $\mathcal{N}(\mu_{pre},\,\sigma_{pre}^2)$.
+    \item Draw $n_{post}$ observations from $\mathcal{N}(\mu_{pre} + \delta_{true},\,\sigma_{post}^2)$.
+    \item Compute $\hat\delta$ and $\se$ from the two samples.
+    \item Apply the D-test at $\alpha_d$ and TOST at $\alpha_e$ against $\Delta_M$.
+    \item Classify the outcome into one of $Z_1$--$Z_4$ (Table~\ref{tab:decision-matrix}).
+\end{enumerate}
+The zone proportions over the $N_{sim}$ replicates estimate $ECR$, $GZR$, and $PR$.
+
+$\hat\delta$ and $\se$ vary per replicate, while $\Delta_M$ is fixed.
+The margin, and hence the analysis is therefore \emph{dependent} on the pre-change parameters, but \emph{independent} of any specific sample.
+One consequence is specific to Method~C: its $\chi^2$ inflation hedges against underestimating $\sigma_{pre}$, so a known $\sigma_{pre}$ leaves that hedge unexercised.
+This design artifact contributes to the PR.
+Appendix~\ref{app:unconditional} repeats the full grid using pre-change sample-dependent margins for comparison.
+
+All methods use the \emph{same} simulated datasets, with common random numbers and only $\Delta_M$ differing.
+This isolates margin effects from Monte Carlo noise.
+The pooled $t$-test used throughout assumes variance equality; robustness when that assumption fails is examined in Section~\ref{sec:results}.
+
+\subsection{Factorial Design}
+\label{subsec:factorial}
+
+\paragraph{Off-Center Process Mean.}
+In practice, a manufacturing process is never perfectly centered between its specification limits.
+Let $m = \frac{USL+LSL}{2}$ be the specification midpoint.
+We parameterize the process mean as
+\begin{align}
+\label{eq:offcenter}
+\mu_{pre} = m + \kappa \cdot S,
+\end{align}
+where $\kappa$ is the \emph{off-center fraction}.
+The nearer-limit distance is then $d_{pre} = S(1-|\kappa|)$ (Remark~\ref{rem:ppk-practical}).
+The grid samples only $\kappa > 0$.
+
+
+\paragraph{Sample-Size Constraints.}
+Pre-change sizes $n_{pre}$ take eight values from 4 to 30, reflecting typical pharmaceutical batch sizes.
+Post-change sizes are $n_{post} = \lfloor r \cdot n_{pre} \rceil$ for $r \in \{1/3,\, 1/2,\, 1,\, 2\}$.
+We require $4 \leq n_{post} \leq 30$, which drops 8 of the 32 $(n_{pre},\, r)$ pairs:
+\begin{itemize}
+    \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item $r = 1/3$ at $n_{pre} = 4$ and $8$ ($n_{post} = 1$ and $3$).
+    \item $r = 1/2$ at $n_{pre} = 4$ ($n_{post} = 2$).
+    \item $r = 2$ at $n_{pre} \geq 16$ ($n_{post} \geq 32$).
+\end{itemize}
+The remaining 24 pairs form a \emph{constrained} factorial grid.
+The feasible set of $r$ therefore varies with $n_{pre}$, so marginal $n_{pre}$ curves average over slightly different sets of ratios (Appendix~\ref{app:anova} gives the contribution of the sample-size ratio).
+
+\paragraph{Factorial Grid.}
+The EAC methods use the pre-change parameters only through ratios, and the $t$-statistics are scale-invariant.
+We hereby fix $\sigma_{pre} = 1$ and vary six drivers: $m/\sigma_{pre}$, $S/\sigma_{pre}$, $\kappa$, $n_{pre}$, $n_{post}/n_{pre}$, and $\sigma_{post}/\sigma_{pre}$.
+Table~\ref{tab:factorial} lists the values.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Factorial grid: dimensionless process parameters. All quantities except $n_{pre}$ are ratios; $\sigma_{pre} = 1$ is fixed without loss of generality.}
+\label{tab:factorial}
+\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm} c >{\raggedright\arraybackslash}p{3.3cm} c@{}}
+\toprule
+Parameter & Symbol & Grid values & Count \\
+\midrule
+Midpoint-to-variability ratio & $m/\sigma_{pre}$ & 5, 10, 15, 25, 35, 50 & 6 \\
+Spec-to-variability ratio   & $S/\sigma_{pre}$         & 2.5, 5, 10    & 3 \\
+Pre-change sample size      & $n_{pre}$                & 4, 8, 12, 16, 20, 24, 28, 30 & 8 \\
+Sample-size ratio           & $n_{post}/n_{pre}$       & $\frac{1}{3}$, $\frac{1}{2}$, 1, 2 & 4 \\
+Standard-deviation ratio    & $\sigma_{post}/\sigma_{pre}$ & 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 & 6 \\
+Off-center fraction         & $\kappa$                   & 0.05, 0.10, 0.20, 0.35 & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The grid gives $6 \times 3 \times 8 \times 4 \times 6 \times 4 = 13{,}824$ nominal combinations, of which $10{,}368$ are valid.
+$S/\sigma_{pre} \in \{2.5, 5, 10\}$ corresponds to centered $Ppk \in \{0.83,\,1.67,\,3.33\}$; off-center scenarios scale these by $(1-\kappa)$ since $Ppk_{pre} = (1-\kappa)\,S/(3\sigma_{pre})$.
+Three of the 18 $m/\sigma_{pre} \times S/\sigma_{pre}$ combinations have $m \leq S$ (non-positive $LSL$); they are retained for completeness.
+For each combination, ECR, GZR, and PR are computed at 20 equally spaced shifts $\delta_{true}/\sigma_{pre} \in [0, 4.0]$ with $N_{sim} = 5{,}000$ replicates per shift.
+
+\paragraph{Tuning-Parameter Adaptation.}
+Tuning parameters are held at fixed, prespecified defaults, so the comparison reflects one consistent as-applied configuration of each method.
+These are illustrative choices rather than established standards: only Method~A's $\lambda$ has an external anchor, Method~C's $ES$ is matched to it, and Methods~B and~D take round conventional values.
+The margins still adapt to each scenario through their dependence on $\sigma_{pre}$, $\mu_{pre}$, $n_{pre}$, and $Ppk_{pre}$:
+\begin{itemize}
+    \item Method~A: $\lambda = 1.5$ (matching the FDA draft Tier-1 criterion \cite{WangChow2017});
+    \item Method~B: $\lambda_\% = 0.05$ (a moderate 5\% margin);
+    \item Method~C: $ES = 1.5$ (matched to Method~A's $\lambda$ for a like-for-like comparison), $\alpha_{\chi^2} = 0.05$;
+    \item Method~D: $Ppk_{target} = 0.8\,Ppk_{pre}$ (retain $\geq 80\%$ of pre-change capability, see Remark~\ref{rem:ppk-practical}).
+\end{itemize}
+
+\paragraph{Tuning-Parameter Optimization.}
+To separate \emph{structural} performance from tuning effects, we also maximize the subset-averaged iECR over each method's primary tuning parameter.
+The subset fixes $n_{pre} \in \{8,20,30\}$, $\sigma_{post}/\sigma_{pre}=1$, and $\kappa=0.05$, and spans all $m/\sigma \times S/\sigma$ combinations with every feasible ratio.
+A coarse sweep locates each optimum, refined by a 15-point fine grid ($N_{sim}=1{,}000$, 8 shifts).
+These grid-averaged optima are a diagnostic upper bound, not recommended settings.\footnote{Run at one process's own pre-change parameters, the same sweep becomes a planning tool: it uses pre-change data only, as every EAC formula here does, and so adds no dependence on the comparability data. The value it selects must still be prespecified.}
+The prespecified-default comparison remains the primary result (Section~\ref{subsec:tuning}).
+
+\subsection{Baseline Parameterization}
+\label{subsec:baseline}
+The baseline scenario sets:
+
+\noindent $m/\sigma_{pre} = 50$, $S/\sigma_{pre} = 5$, $n_{pre}=n_{post}=20$, $\sigma_{post}/\sigma_{pre}=1.0$, and $\kappa=0.05$.
+With $\sigma_{pre}=1$ these imply
+\begin{itemize}
+    \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item specification limits $50\pm5=[45,\,55]$;
+    \item a process mean $\mu_{pre}=m+\kappa S=50.25$;
+    \item a nearer-limit distance $d_{pre}=\min(USL-\mu_{pre},\,\mu_{pre}-LSL)=4.75$;
+    \item a pre-change capability $Ppk_{pre}=(1-\kappa)\,S/(3\sigma_{pre})=1.58$, below the centered $1.67$ because $\kappa=0.05$.
+\end{itemize}
+This is one of the 10{,}368 grid scenarios; it is shown separately because the shape of $ECR(\delta_{true})$ is only visible at a fixed parameterization (the grid reports a scalar per scenario).
+The large $m/\sigma_{pre}$ is deliberate: it places Method~B's margin at the wide end of its range.
+Tuning parameters are the prespecified defaults, giving $Ppk_{target}=0.8\,Ppk_{pre}\approx1.27$ for Method~D; resulting margins are in Table~\ref{tab:baseline-iecr}.
+
+
+% ============================================================
+% 5. RESULTS
+% ============================================================
+\section{Results}
+\label{sec:results}
+
+Section~\ref{subsec:baseline-ecr} examines a single scenario; Section~\ref{subsec:method-ranking} aggregates to the full grid; Sections~\ref{subsec:robustness}--\ref{subsec:tuning} cover robustness and tuning.
+% IF I RESTORE APPENDIX H: replace the citation below with (Appendix~\ref{app:mc-sample-size})
+Decision probabilities are analytical \cite{Owen1965, Phillips1990}; all other results are Monte Carlo and hold at any absolute scale since all decisions depend only on dimensionless ratios.
+
+\subsection{The Baseline Scenario}
+\label{subsec:baseline-ecr}
+
+\paragraph{Test decision probabilities.}
+The margins order tightest to widest as $D < A < C < B$.
+A and~C differ only by the $\chi^2$ correction.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/power_curves.pdf}
+\caption{Probability that each test rejects, at baseline ($n_{pre}=n_{post}=20$, $\sigma_{post}/\sigma_{pre}=1$). Left: TOST pass probability vs.\ true shift $\delta_{true}$; dotted lines mark each method's EAC. Right: D-test power (common to all methods); dashed line at 80\%.}
+\label{fig:oc}
+\end{figure}
+
+Figure~\ref{fig:oc} gives the probability of declaring equivalence (left) and of detecting difference (right).
+The dotted lines mark each method's margin; at the crossing, $\delta_{true} = \Delta_M$ and the TOST pass probability is $\alpha_e = 5\%$.
+Method~D sits low even at zero shift, because its tight margin is underpowered at $n=20$.
+% IF I RESTORE APPENDIX H: append (Appendix~\ref{app:mc-sample-size}) to the sentence below
+Table~\ref{tab:sample-size} gives the minimum sample size for 80\% and 90\% TOST power \cite{Diletti1991}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Minimum sample size per group ($n_{pre}=n_{post}$) for target TOST power at $\delta_{true}=0$, computed analytically \cite{Phillips1990}. Margins are fixed at baseline values.}
+% IF I RESTORE APPENDIX H: the caption citation above was (Appendix~\ref{app:mc-sample-size})
+\label{tab:sample-size}
+\begin{tabular}{lccc}
+\toprule
+Method & $\mathrm{EAC}/\sigma_{pre}$ & $n$ for 80\% power & $n$ for 90\% power \\
+\midrule
+A ($\sigma$-Scaled)  & 1.50 & 9  & 11 \\
+B (\%-of-Mean)       & 2.51 & 4  & 5  \\
+C (Effect-Size)      & 2.06 & 5  & 6  \\
+D (Ppk-Informed)     & 0.95 & 20 & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/methods_baseline_peformance.pdf}
+\caption{Monte Carlo ECR, GZR, and PR curves (left to right) at baseline: $m/\sigma=50$, $S/\sigma=5$, $n_{pre}=n_{post}=20$, $\sigma_{post}/\sigma_{pre}=1$, $\kappa=0.05$; $N_{sim}=10{,}000$, $N_\delta=40$.}
+\label{fig:baseline-ecr}
+\end{figure*}
+
+\paragraph{ECR diagnostics.}
+Figure~\ref{fig:baseline-ecr} shows the Monte Carlo diagnostics at the baseline ($N_{sim}=10{,}000$, $N_\delta=40$ shifts); the preceding OC curves are analytic.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Baseline margins and scalar summary of Figure~\ref{fig:baseline-ecr}. iECR is the area-normalized integral over $\delta_{true}/\sigma_{pre} \in [0,\,4]$; other columns report extrema. Methods ordered by iECR.}
+\label{tab:baseline-iecr}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{22mm} c c c c c@{}}
+\toprule
+Method & \shortstack{EAC/\\$\sigma_{pre}$} & iECR & \shortstack{min\\ECR} & \shortstack{max\\GZR} & \shortstack{max\\PR} \\
+\midrule
+D: Ppk-Informed & 0.95 & 0.945 & 0.737 & 0.259 & 0.004 \\
+A: $\sigma$-Scaled & 1.50 & 0.916 & 0.606 & 0.001 & 0.394 \\
+C: Effect-Size & 2.06 & 0.777 & 0.169 & 0.000 & 0.831 \\
+B: \%-of-Mean & 2.51 & 0.662 & 0.039 & 0.000 & 0.961 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each ECR curve dips near (but not exactly at) the method's margin, then returns toward~1 at large shifts: a wide margin trades gray zone for paradox, a tight one does the reverse.
+No method leads on all three diagnostics, and the iECR order here differs from the grid's (Section~\ref{subsec:method-ranking}).
+
+% I omit the float barrier here: the preceding full-width figure* can only be placed at
+% the top of a page, so flushing it at this heading would strand the column
+% beneath it. I use the un-barriered heading (see preamble).
+\NJDoldsubsection{Comparison Across the Factorial Grid}
+\label{subsec:method-ranking}
+
+Table~\ref{tab:ranking} gives across-scenario summaries ordered by mean iECR.
+Its max~GZR and max~PR columns are means of each scenario's peak; EAC/$\sigma$ is the grid mean, not the baseline value in Table~\ref{tab:baseline-iecr}.
+\begin{table}[!b]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Method comparison across the constrained factorial grid (all 10{,}368 valid scenarios $\times$ 4 methods; $N_{sim}=5{,}000$, $N_\delta=20$ shifts over $[0,\,4\sigma_{pre}]$).}
+\label{tab:ranking}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{19mm} c c c c c c c c@{}}
+\toprule
+Method & \shortstack{Mean\\iECR} & SD & \shortstack{min\\iECR} & iGZR & iPR & \shortstack{max\\GZR} & \shortstack{max\\PR} & \shortstack{EAC/\\$\sigma$} \\
+\midrule
+A: $\sigma$-Scaled   & 0.872 & 0.107 & 0.397 & 0.092 & 0.036 & 0.220 & 0.170 & 1.50 \\
+C: Effect-Size       & 0.822 & 0.101 & 0.337 & 0.013 & 0.165 & 0.028 & 0.512 & 2.35 \\
+D: Ppk-Informed      & 0.808 & 0.112 & 0.381 & 0.172 & 0.020 & 0.596 & 0.083 & 0.96 \\
+B: \%-of-Mean        & 0.800 & 0.112 & 0.381 & 0.146 & 0.054 & 0.501 & 0.171 & 1.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mean iECR spans 0.800--0.872, with Method~A highest.
+The other three fall within 0.022 of one another and their order is not stable: C and~D differ by only 0.014 and reverse under other scenario mixes and shift limits (Appendix~\ref{app:iecr-range}).
+Per scenario, A has the highest iECR in 47\% of the grid and the lowest in 2\%; B, C, and~D are each lowest in 28--36\% of scenarios, so none is reliably the weakest.
+C has the highest paradox rate (mean max~PR $=$ 0.512), D the highest gray-zone rate (mean max~GZR $=$ 0.596).
+Figure~\ref{fig:violin} shows that Method~A concentrates near $0.95$ while D and~B are the most dispersed.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.82\columnwidth]{figs/violin_plots.pdf}
+\caption{Violin plots of iECR across all 10{,}368 factorial scenarios ($N_{sim}=5{,}000$, $N_\delta=20$). Box: IQR; horizontal line: mean.}
+\label{fig:violin}
+\end{figure}
+
+% The two marginal robustness plots share a legend and an axis, so they are one
+% two-panel, full-width float. Placing it before the subsection heading gives LaTeX
+% earlier lead time to claim the next available page top.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/robustness_combined.pdf}
+\caption{Mean iECR for the four methods. (a)~against pre-change sample size $n_{pre}$. (b)~against the standard-deviation ratio $\sigma_{post}/\sigma_{pre}$. Both panels come from the same factorial grid as Table~\ref{tab:ranking} ($N_{sim}=5{,}000$, $N_\delta=20$), each marginalized over all remaining design factors.}
+\label{fig:robustness}
+\end{figure*}
+
+% I use the un-barriered heading here: the preceding full-width figure* must be
+% allowed to settle at an adjacent page top rather than being confined here.
+\NJDoldsubsection{Robustness Analysis}
+\label{subsec:robustness}
+
+We vary the design factors with the largest effect sizes in the Type~II analysis of variance of the factorial iECR (Appendix~\ref{app:anova}).
+
+\paragraph{Sample size (Figure~\ref{fig:robustness}a).}
+B and~D improve monotonically with $n_{pre}$, whereas C turns over near 16 and A near 24: the overpowered point-null D-test widens the paradox window for wider margins at large $n$ (Appendix~\ref{app:overpowered}).
+
+\paragraph{Unequal variance (Figure~\ref{fig:robustness}b).}
+A, B, and~D decline as $\sigma_{post}/\sigma_{pre}$ grows beyond parity, while C \emph{improves} and overtakes A beyond $\approx1.5$.
+Inflating $\sigma_{post}$ enlarges $\se$, widening the threshold separation $(t_d+t_e)\,\se$ of Section~\ref{subsec:ecr-curve} and pushing every method toward the gray zone.
+That harms tight margins but corrects C, whose margin is the widest and most paradox-prone.
+
+\paragraph{Pooled versus unequal-variance tests.}
+Both tests pool variances ($df = n_{pre}+n_{post}-2$); repeating the analysis with Welch versions (Appendix~\ref{app:welch}) leaves the ranking unchanged: Method~C still overtakes A near 1.5.
+The correction lowers absolute iECR modestly but does not change the ranking, confirming Method~C's robustness is not an artifact of pooling.
+
+% I use the un-barriered heading here: the preceding full-width figure* must be
+% allowed to settle at an adjacent page top rather than being confined here.
+\NJDoldsubsection{Tuning-Parameter Optima}
+\label{subsec:tuning}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/parameter_tuning_optimization.pdf}
+\caption{Fine-tuned iECR vs.\ primary tuning parameter over a factorial subset ($n_{pre} \in \{8,20,30\}$, $\sigma_{post}/\sigma_{pre}=1$, $\kappa=0.05$; 18 $m/\sigma \times S/\sigma$ combinations; 15-point fine grid). Stars and dotted lines mark $\theta^*$.}
+\label{fig:tuning}
+\end{figure}
+Tuning does not make the methods converge: the peaks stay well separated, with D and~B the closest (within 3 dp of each other).
+Each method's iECR-maximizing setting $\theta^*$ (marked in Figure~\ref{fig:tuning}) and its peak iECR are C: $ES^*=1.00$ (0.930), A: $\lambda^*=1.43$ (0.908), D: $\rho^*=0.83$ (0.842), and B: $\lambda_\%^*=0.039$ (0.836).
+Each optimum is a broad plateau rather than a sharp point.
+Within $0.005$ of its peak, iECR is flat over $\lambda \in [1.29,\,1.50]$, $\lambda_\% \in [0.030,\,0.044]$, $ES \in [0.93,\,1.07]$, and $\rho \in [0.80,\,0.86]$.
+The tuning parameter therefore needs only to land in the right neighborhood.
+Method~C reaches a higher peak than Method~A (0.930 vs.\ 0.908), even though $ES^*=1.00<\lambda^*=1.43$.
+Applying the $\chi^2$ inflation of Remark~\ref{rem:C-vs-A}, the implied Method~C margin $ES^*\cdot c\,\sigma_{pre}$ spans $[1.28,\,1.80]\,\sigma_{pre}$ over the tuning-subset sizes, bracketing $\lambda^*=1.43$ and confirming both methods compete in the same effective-margin neighborhood.
+
+
+% ============================================================
+% 6. DISCUSSION
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Summary of findings.}
+
+Across this case-study grid (prespecified settings; not a general ranking), all four methods reach broadly similar iECR, with Method~A highest.
+\begin{itemize}
+    \item \textbf{Method A ($\sigma$-Scaled)}: most robust general-purpose choice here (highest mean iECR, 0.872), holding across sample sizes and specification widths, though it degrades under variance inflation as B and~D do.
+    \item \textbf{Method C (Effect-Size)}: best under strong variance inflation---the only method that improves as $\sigma_{post}/\sigma_{pre}$ grows; its high default paradox rate subsides once $ES$ is tuned, attaining the highest peak iECR (0.930).
+    \item \textbf{Method D (Ppk-Informed)}: tightest, capability-tied margin---lowest paradox rate (mean iPR = 0.020) at the cost of the widest gray zone, and needs larger samples.
+    \item \textbf{Method B (Percent-of-Mean)}: simplest to compute, but its mean-scaled margin swings between paradox-prone (large $m/\sigma$) and over-tight (small $m/\sigma$); check the implied margin at the process's $\mu_{pre}/\sigma_{pre}$.
+\end{itemize}
+Within the tuning subset, tuning each method to its own optimum does \emph{not} make performance converge---a $\approx$9-point iECR gap persists (Section~\ref{subsec:tuning})---so the differences appear structural rather than artifacts of the defaults.
+
+\paragraph{Decision framework.}
+
+Figure~\ref{fig:decision-flow} guides method selection by scientific purpose first (capability, variability, or effect-size); variance assumptions, sample size, and feasibility then refine it.
+Under a relative target $Ppk_{target}=\rho\,Ppk_{pre}$, $\mathrm{EAC}_D>0$ always holds; a \emph{fixed} target such as 1.33 collapses the margin at the boundary (Appendix~\ref{app:ppk-cliff}) and should be relaxed rather than replaced by a different method.
+
+\begin{figure}[!tbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    >=Latex,
+    box/.style={rectangle, rounded corners=2pt, draw, thick, align=center,
+                text width=52mm, minimum height=13mm, inner sep=4pt},
+    start/.style={box, fill=headerBlue, text width=42mm, minimum height=10mm},
+    decision/.style={diamond, aspect=1.35, draw, thick, fill=zoneAmber,
+                     align=center, text width=23mm, inner sep=1pt},
+    outcome/.style={box, fill=zoneGreen},
+    note/.style={rectangle, rounded corners=2pt, draw, thick, align=left,
+                 text width=100mm, inner sep=6pt},
+    line/.style={->, thick, shorten >=1pt},
+    elbl/.style={fill=white, inner sep=2pt, font=\normalsize\bfseries}
+  ]
+  % --- purpose-first spine ---
+  \node[start]    (start) at (0,0)      {Select EAC method};
+  \node[decision] (basis) at (0,-2.1)   {Scientific basis for the margin?};
+  % --- three purposes ---
+  \node[outcome] (mD) at (6.6, 0.0)
+        {\textbf{Method D} — Ppk-Informed\\[1pt]preserve capability against\\specification limits;\ $\rho=0.83$};
+  \node[outcome] (mA) at (6.6,-2.1)
+        {\textbf{Method A} — $\sigma$-Scaled\\[1pt]scale to process variability;\\$\lambda=1.43$};
+  \node[outcome] (mC) at (6.6,-4.2)
+        {\textbf{Method C} — Effect-Size\\[1pt]effect size with finite-sample\\bound;\ $ES=1.00$, $\alpha_{\chi^2}=0.05$};
+  \draw[line] (start) -- (basis);
+  \draw[line] (basis) -- node[elbl,above]{capability}  (mD);
+  \draw[line] (basis) -- node[elbl,above]{variability} (mA);
+  \draw[line] (basis) -- node[elbl,below]{effect size} (mC);
+  % --- adjustment layer ---
+  \node[note] (adj) at (3.8,-8.8)
+        {\textbf{Then adjust for:}\\[2pt]
+         $\bullet$~\emph{Unequal spread.} If $\sigma_{post}/\sigma_{pre}\gtrsim1.5$ is plausible, prefer Method~C---the only method whose concordance improves under inflation (Section~\ref{subsec:robustness}).\\[2pt]
+         $\bullet$~\emph{Small $n_{pre}$.} Method~C's $\chi^2$ bound inflates its margin as $n_{pre}$ shrinks; check the realized $\mathrm{EAC}/\sigma_{pre}$.\\[2pt]
+         $\bullet$~\emph{Capability feasibility.} A relative target ($Ppk_{target}=\rho\,Ppk_{pre}$, $\rho<1$) is always feasible. A \emph{fixed} target requires $d_{pre}/\sigma_{pre}>3\,Ppk_{target}$; if it fails, relax the target---switching method abandons the capability requirement rather than satisfying it.\\[2pt]
+         $\bullet$~\emph{No dominant purpose.} Default to Method~A: highest mean iECR on this grid, and highest at every sample size and shift limit examined across the grid (Table~\ref{tab:ranking}, Figure~\ref{fig:robustness}, Appendix~\ref{app:iecr-range}); its prespecified $\lambda=1.5$ also falls inside the iECR-optimal plateau $[1.29,\,1.50]$. Reconsider if $\sigma_{post}/\sigma_{pre}\gtrsim1.5$ is likely.};
+  % --- converging arrows from all three methods to adjustment box ---
+  % Short horizontal stubs from each green box's right edge to a vertical trunk
+  \draw[thick] (mD.east) -- ++(0.6,0) coordinate (tD);
+  \draw[thick] (mA.east) -- ++(0.6,0) coordinate (tA);
+  \draw[thick] (mC.east) -- ++(0.6,0) coordinate (tC);
+  % Vertical trunk connecting the three stubs
+  \draw[thick] (tD) -- (tC);
+  % Junction dots at each connection
+  \fill (tD) circle (2.5pt);
+  \fill (tA) circle (2.5pt);
+  \fill (tC) circle (2.5pt);
+  % From trunk bottom, drop down to adj box's right side
+  \draw[line] (tC) -- ++(0,-0.7) |- (adj.east);
+\end{tikzpicture}}
+\caption{Decision framework for EAC method selection. The margin's scientific purpose selects the method; variance assumptions, sample size, and capability feasibility then refine the choice. Method~B is omitted: its mean-scaled margin is sensitive to the process mean and offers no consistent advantage over the three retained methods (Section~\ref{subsec:method-ranking}).}
+\label{fig:decision-flow}
+\end{figure}
+
+\paragraph{Generality of the ECR framework.}
+
+The framework is agnostic to both the EAC method and the domain.
+Any candidate margin---Bayesian, data-dependent \cite{Koobs2026}, or entirely novel---can be scored by its ECR, PR, and GZR curves, so the four methods here are a \emph{case study}, not an exhaustive list.
+Applications run from process comparability, method and site transfer, and scale-up to biosimilarity \cite{Zahel2022} and economics \cite{Fitzgerald2024}.
+Because $PR$ and $GZR$ are opposing consumer's- and producer's-risk axes, methods can be ranked by whichever risk dominates \cite{Lakens2017}.
+Two uses must not be conflated: \emph{planning} justifies a margin before a confirmatory study; \emph{diagnostic benchmarking} (Appendix~\ref{app:real-data}) scores an incumbent margin exploratorily and never grounds retrospective changes.
+
+\paragraph{Limitations.}
+
+All methods assume normality. Method~D also requires specification limits.
+The rates condition on the pre-change parameters; Appendix~\ref{app:unconditional} relaxes this with no change to the comparison.
+The iECR is a scalar, so it can mask crossing curves. Report it with the curve (Section~\ref{subsec:ecr-curve}), not instead of it.
+Results depend on the grid. Its sample-size range ($n_{pre}\in[4,30]$) reflects pharmaceutical practice and may not generalize.
+At large $n$ the point-null D-test flags negligible shifts, inflating $PR$; the large-$n$ iECR turnover in Methods~A and~C is the headline instance (Section~\ref{subsec:robustness}, Appendix~\ref{app:overpowered}), not a defect in the margin itself.
+The minimum-effect gate (Future Work) is the natural remedy.
+
+\paragraph{Future work.}
+
+Natural extensions include priors on the shift magnitude (a Bayesian EAC), adaptive re-estimation of $\sigma$, non-normal ECR curves, and simultaneous testing across correlated attributes.
+A further extension replaces the point-null D-test with a minimum-effect gate \cite{Serlin1985, Cohen1988}: a difference is declared only when the test is significant \emph{and} the observed shift exceeds a fraction of the margin (e.g.\ $0.75\,\Delta$).
+This suppresses the spurious large-$n$ paradoxes while preserving the zone classification.
+
+
+% ============================================================
+% 7. CONCLUSION
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+The Equivalence Concordance Rate framework is a quantitative tool for comparing and calibrating equivalence acceptance criteria.
+By cross-classifying the joint outcome of a difference test and a TOST across simulated scenarios, the ECR, PR, and GZR reveal whether a margin is wide, narrow, or well-calibrated, and the integrated ECR ranks competing methods directly.
+
+As a case study---not to crown a single best margin---we applied it to four common EAC methods across 10{,}368 dimensionless scenarios; the methods separated structurally rather than by tuning, with sample size the dominant driver (Appendix~\ref{app:anova}).
+Appendix~\ref{app:proofs} derives the closed-form off-center Ppk-Informed margin; Appendix~\ref{app:real-data} illustrates the framework on real manufacturing data.
+We recommend the ECR framework as a complementary diagnostic---alongside traditional operating-characteristic analyses---for selecting and validating EAC methods, and for tuning a prespecified margin to a process from its pre-change data.
+
+% ============================================================
+% DISCLOSURES / REQUIRED STATEMENTS
+% ============================================================
+\section*{Relevant Notes}
+\paragraph{Author Contributions}
+\textbf{Emmanuel Atindama:} conceptualization; methodology; formal analysis; investigation; writing---original draft.
+
+\noindent\textbf{Huruy Asfha:} methodology; formal analysis; investigation; writing---review and editing.
+
+\noindent\textbf{Qing Meng:} formal analysis; investigation; writing---review and editing.
+
+\noindent\textbf{Padraic Nagle:} conceptualization; methodology; supervision; project administration; writing---review and editing.
+Padraic Nagle is the principal investigator.
+All authors read and approved the final manuscript.
+
+\paragraph{Ethics Statement}
+This study did not involve human participants, human data, human tissue, or animal subjects, and therefore did not require ethics committee or institutional review board approval.
+
+\paragraph{Consent Statement}
+Not applicable. This research did not involve human participants, and no patient or clinical data were used.
+
+\paragraph{Conflict of Interest Statement}
+All authors are employees of Bristol Myers Squibb (BMS), a pharmaceutical manufacturer to which the comparability methods discussed in this paper are directly relevant, including the de-identified internal data referenced in Appendix~\ref{app:real-data}.
+This employment relationship is disclosed as a potential conflict of interest.
+The authors declare no additional financial, personal, or professional conflicts of interest beyond this employment relationship.
+
+\paragraph{Funding Statement}
+This work was supported by Bristol Myers Squibb, which provided all resources used to produce this study.
+No external or third-party funding was received.
+
+\paragraph{Data Availability Statement}
+The comparability measurements in Appendix~\ref{app:real-data} are de-identified, proprietary manufacturing release data and are not publicly available; code implementing the ECR framework is available from the corresponding author on reasonable request.
+
+\paragraph{Use of Artificial Intelligence}
+The authors used AI tools for language editing and to assist with drafting and debugging the simulation code.
+The scientific ideas, experimental design, and mathematical proofs are the authors' own, and the authors independently reviewed and validated all manuscript text, references, code, and numerical results.
+
+
+% ============================================================
+% REFERENCES
+% ============================================================
+% Entries are ordered by first citation in the text (AMA superscript style);
+% the numeric label each entry receives equals its position in this list.
+\bibliography{ecr_refs}
+
+
+% ============================================================
+% APPENDIX
+% ============================================================
+% The WileyNJD class opens the appendix with \printjnlcitation, which draws
+% \fbox{\vbox{\@jnlcitation}}. I never set \@jnlcitation (the "how to cite this
+% article" line is added by the publisher), so it renders as an empty framed box
+% just before the APPENDIX divider. I neutralize it to remove that stray square.
+\makeatletter
+\renewcommand{\printjnlcitation}{}
+\makeatother
+\appendix
+% Restart figure/table/equation counters at each appendix section
+% so numbering runs A1, B1, C1, ... per appendix rather than continuously.
+\counterwithin*{figure}{section}
+\counterwithin*{table}{section}
+\counterwithin*{equation}{section}
+
+\section{Proofs}
+\label{app:proofs}
+
+This appendix proves Proposition~\ref{prop:ppk-centered} (centered case) and Corollary~\ref{cor:ppk-offcenter} (off-center correction).
+
+\begin{proof}[Proof of Proposition~\ref{prop:ppk-centered}]
+Let $\mu_{pre} = \frac{USL + LSL}{2}$ be the pre-change mean.
+Let $S = \frac{USL - LSL}{2}$ be the specification half-width.
+From~\eqref{eq:ppk-def},
+
+\begin{align}
+Ppk_{pre} &= \min\!\left(\frac{USL - \mu_{pre}}{3\,\sigma_{pre}},\;\frac{\mu_{pre} - LSL}{3\,\sigma_{pre}}\right)\\
+          &= \min\!\left(\frac{\frac{USL - LSL}{2}}{3\,\sigma_{pre}},\;\frac{\frac{USL - LSL}{2}}{3\,\sigma_{pre}}\right)
+           = \frac{S}{3\,\sigma_{pre}}. \label{eq:ppk-pre}
+\end{align}
+
+\noindent Now shift the mean by $\delta$, so $\mu_{post} = \mu_{pre} + \delta$.
+The distances to the limits become $S - \delta$ and $S + \delta$.
+Apply~\eqref{eq:ppk-def} at $\mu_{post}$, with $\sigma_{post} = \sigma_{pre}$ by hypothesis:
+
+\begin{align}
+\label{eq:ppk-post}
+Ppk_{post}
+= \min\!\left(\frac{S - \delta}{3\,\sigma_{pre}},\;\frac{S + \delta}{3\,\sigma_{pre}}\right)
+= \frac{S - |\delta|}{3\,\sigma_{pre}}.
+\end{align}
+
+\noindent Impose the capability constraint $Ppk_{post} \geq Ppk_{target}$:
+\begin{align}
+\frac{S - |\delta|}{3\,\sigma_{pre}} &\geq Ppk_{target} \;\implies\;
+|\delta| \leq S - 3\cdot Ppk_{target}\cdot\sigma_{pre}. \label{eq:delta-bound}
+\end{align}
+
+\noindent If $3\cdot Ppk_{target}\cdot\sigma_{pre} > S$, the right-hand side is negative.
+The target is then infeasible even at zero shift.
+Clamping there yields~\eqref{eq:eac-ppk}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:ppk-offcenter}]
+Off-center, the two distances to the limits are unequal.
+The symmetric argument of Proposition~\ref{prop:ppk-centered} must therefore be replaced by a worst-direction one.
+Write $a = USL - \mu_{pre}$ and $b = \mu_{pre} - LSL$, and set $d_{pre} = \min(a,b)$.
+Since $a + b = 2S$,
+\begin{align}
+d_{pre} = \min(a,b) \leq \tfrac{a+b}{2} = S, \label{eq:dpre-le-S}
+\end{align}
+with equality if and only if $a = b$, i.e.\ the process is centered.
+
+\noindent Shift the mean by $\delta$.
+The distances become $a - \delta$ and $b + \delta$.
+Again with $\sigma_{post} = \sigma_{pre}$,
+\begin{align}
+Ppk_{post} = \frac{\min(a-\delta,\; b+\delta)}{3\,\sigma_{pre}}.
+\end{align}
+For any $\delta$, $a - \delta \geq a - |\delta| \geq d_{pre} - |\delta|$ and $b + \delta \geq b - |\delta| \geq d_{pre} - |\delta|$, hence
+\begin{align}
+\min(a-\delta,\; b+\delta) \;\geq\; d_{pre} - |\delta|.
+\end{align}
+Equality holds when the shift points toward the nearer limit.
+That is the binding case.
+Requiring $Ppk_{post} \geq Ppk_{target}$ for every $|\delta| \leq \Delta$ therefore reduces to
+\begin{align}
+\frac{d_{pre} - \Delta}{3\,\sigma_{pre}} \geq Ppk_{target}
+\;\implies\;
+\Delta \leq d_{pre} - 3\,Ppk_{target}\,\sigma_{pre}.
+\end{align}
+Clamping at zero yields the robust margin~\eqref{eq:eac-robust}.
+\end{proof}
+
+% =========================================
+% I disabled the "Analytical EAC Sensitivity" appendix.
+% Redundant: A's linearity follows from its formula, C-as-inflated-A is
+% Remark~\ref{rem:C-vs-A}, and Method~D's linear decrease + zero floor are already
+% covered three times (Figure~\ref{fig:feasibility}, Remark~\ref{rem:ppk-practical},
+% and the Ppk-cliff appendix).
+% To bring it back I change \iffalse to \iftrue and restore the cross-reference in
+% Section~\ref{sec:results}, i.e. "A sensitivity analysis of each EAC to its tuning
+% parameter is in Appendix~\ref{app:sensitivity}."
+% The only non-duplicated content here is the Method~B calibration point
+% (lambda_% = 0.02 needed for a 1-sigma margin) -- see Section~3 Method~B.
+% =========================================
+\iffalse
+\section{Analytical EAC Sensitivity}
+\label{app:sensitivity}
+
+We examine how each method's EAC responds to its primary tuning parameter.
+All other factors are held at the baseline parameterization.
+No simulation is involved; the EAC is computed analytically (Figure~\ref{fig:sensitivity}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/sensitivity.pdf}
+\caption{Analytical EAC sensitivity to each method's primary tuning parameter at the baseline parameterization ($m/\sigma=50$, $S/\sigma=5$, $n_{pre}=20$, $\kappa=0.05$, $\alpha_{\chi^2}=0.05$). Panels share a common $y$-axis, in units of $\sigma_{pre}$. Dotted lines mark the baseline settings: $\lambda=1.5$, $\lambda_\%=0.05$, $ES=1.5$, and $Ppk_{target}=\rho\,Ppk_{pre}=1.27$ at the retention fraction $\rho=0.8$.}
+\label{fig:sensitivity}
+\end{figure}
+
+Methods~A, B, and~C are linear and increasing.
+None has a critical threshold over the ranges shown.
+Method~A is a line through the origin of slope $1$ in $\sigma_{pre}$ units.
+Method~C has the same form, inflated by the $\chi^2$ factor $c = \hat{\sigma}_{upper}/\sigma_{pre}$.
+That factor is at least one, and grows as $n_{pre}$ shrinks; at the baseline $n_{pre}=20$ it equals $1.37$.
+Method~B is linear too, but reaches the widest margins---about $7.5\,\sigma_{pre}$ at the top of its range.
+Its slope tracks the large baseline ratio $\mu_{pre}/\sigma_{pre} \approx 50$.
+A margin of only $1\,\sigma_{pre}$ would therefore need $\lambda_\% = 0.02$, an unusually tight setting.
+Method~D differs.
+Its margin decreases linearly in $Ppk_{target}$.
+It floors at zero once $Ppk_{target} \geq Ppk_{pre} = d_{pre}/(3\sigma_{pre})$, beyond which no shift is tolerable (Remark~\ref{rem:ppk-practical}).
+\fi
+% =========================================
+% END disabled appendix
+% =========================================
+
+% =========================================
+\section{ANOVA of Factorial Design Factors}
+\label{app:anova}
+
+Table~\ref{tab:anova} reports each design factor's contribution to iECR, from a Type~II ANOVA of the Section~\ref{subsec:method-ranking} results:
+\begin{align}
+    \text{iECR} \;=\; &\beta_0 \;+\; \text{Method} \;+\; \sum_j \beta_j\, x_j \;+\;\nonumber\\
+     &\sum_j \gamma_j\,(\text{Method} \times x_j) \;+\; \varepsilon,
+\end{align}
+where the factors $x_j$ are $n_{pre}$, the sample-size ratio $r = n_{post}/n_{pre}$, $\sigma_{post}/\sigma_{pre}$, $S/\sigma_{pre}$, $m/\sigma_{pre}$, and $\kappa$.
+Type~II sums of squares are used because $4 \leq n_{post} \leq 30$ leaves the grid unbalanced.
+Effect sizes are $\eta^2 = SS_{\text{factor}} / SS_{\text{total}}$, read against Cohen's benchmarks \cite{Cohen1988}: $0.01$ small, $0.06$ medium, $0.14$ large.
+Section~\ref{subsec:robustness} interprets the leading effects.
+
+Four terms fall below the small-effect threshold and are omitted: $\kappa$, M~$\times$~$\kappa$, $S/\sigma_{pre}$, and $r$ ($\eta^2 \leq 0.009$).
+The ratio still acts through its interaction with method, the fourth-largest effect.
+The grid is exhaustive and method--scenario rows are paired.
+So $p$-values carry no sampling interpretation.
+We report effect magnitudes instead.
+
+\begin{table}[!htbp]
+\centering
+\caption{Contribution of each design factor to iECR. Factors with negligible effect are excluded. M~=~Method, $r$~=~$n_{post}/n_{pre}$.}
+\label{tab:anova}
+\begin{tabular}{l r r r l}
+\toprule
+Factor & $SS$ & $F$ & $\eta^2$ & Effect \\
+\midrule
+$n_{pre}$                          & 144.10 & 5{,}332 & 0.290 & Large \\
+M $\times$ $\sigma_{post}/\sigma_{pre}$ & 58.88 & 1{,}017 & 0.118 & Medium \\
+M                                  & 32.81 & 2{,}833 & 0.066 & Medium \\
+M $\times$ $r$                     & 27.98 &    805 & 0.056 & Small \\
+M $\times$ $n_{pre}$               & 21.63 &    267 & 0.043 & Small \\
+M $\times$ $m/\sigma_{pre}$        & 16.20 &    280 & 0.033 & Small \\
+M $\times$ $S/\sigma_{pre}$        & 13.04 &    563 & 0.026 & Small \\
+$\sigma_{post}/\sigma_{pre}$       & 10.00 &    518 & 0.020 & Small \\
+$m/\sigma_{pre}$                   &  5.39 &    279 & 0.011 & Small \\
+\midrule
+Residual                           & 159.70 &   --- & 0.321 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ────────────────────────────────────────────────────────────
+\section{Overpowered Difference Test at Large $n$}
+\label{app:overpowered}
+
+As the sample size grows, the point-null D-test detects ever-smaller shifts.
+Those shifts are practically negligible.
+The paradox rate ($Z_3$) therefore rises (Figure~\ref{fig:overpowered}).
+This is the mechanism behind the large-$n$ turnover in Methods~A and~C (Section~\ref{subsec:robustness}).
+It is also the practical-significance caveat noted in the Limitations.
+The rise holds for Methods~A, B, and~D.
+For Method~C the integrated rate is U-shaped, with a minimum near $n_{pre}=16$.
+At a fixed shift of $0.5\,\sigma_{pre}$ every method approaches a paradox rate of~1 by $n=200$, Method~D last.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/overpowered_dtest.pdf}
+\caption{Paradox rate against sample size for the four methods. Left: integrated paradox rate vs.\ $n_{pre}$, marginalized over all other design factors. Right: paradox rate at a fixed shift $\delta_{true} = 0.5\,\sigma_{pre}$, with equal groups from $n=4$ to $200$ at the baseline parameterization.}
+\label{fig:overpowered}
+\end{figure}
+
+% ────────────────────────────────────────────────────────────
+\section{iECR Shift-Range Sensitivity}
+\label{app:iecr-range}
+
+The iECR averages $ECR(\delta_{true})$ over a finite shift range $[0,\,\delta_{max}]$.
+The paper reports two rankings: one at the baseline (Table~\ref{tab:baseline-iecr}), one across the grid (Table~\ref{tab:ranking}).
+Neither is an artifact of that choice.
+
+Figure~\ref{fig:range-sensitivity} varies $\delta_{max}$ at the baseline scenario: $m/\sigma_{pre}=50$, $S/\sigma_{pre}=5$, $n_{pre}=n_{post}=20$, $\sigma_{post}/\sigma_{pre}=1$, and $\kappa=0.05$.
+The baseline order D~$>$~A~$>$~C~$>$~B holds for every $\delta_{max}/\sigma_{pre} \in \{2,3,4,5,6\}$.
+Table~\ref{tab:range-grid} repeats the check over 648 grid scenarios.
+The subset is stratified, not a uniform subsample: $n_{pre} \in \{4,8,12,20,30\}$, $r \in \{1/2,\,1,\,2\}$, three $m/\sigma_{pre}$ levels, $\kappa = 0.05$.
+It omits the smallest ratio $r = 1/3$.
+There A is highest at every limit, as in the full-grid comparison.
+Widening the range raises every level and draws the methods together, from a spread of $0.113$ to $0.042$.
+C and~D come within $0.003$ and cross on the way, too close to rank.
+
+The middle pair is sensitive to the scenario mix as well as to the limit.
+At $\delta_{max} = 4\,\sigma_{pre}$ this subset puts D above C ($0.786$ vs $0.784$), while the full grid at the same limit puts C above D ($0.822$ vs $0.808$, Table~\ref{tab:ranking}).
+With the limit held fixed, the C--D order tracks which scenarios are averaged, not the shift range.
+Scope explains the baseline--grid difference too: one scenario versus a 648-scenario average.
+We adopt $\delta_{max} = 4\,\sigma_{pre}$.
+
+% I put the figure first: the prose discusses the baseline scenario before the grid check.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/iecr_range_sensitivity.pdf}
+\caption{iECR versus the shift-range upper bound $\delta_{max}/\sigma_{pre}$, at the single baseline scenario ($N_{sim}=5{,}000$, 60 shifts).}
+\label{fig:range-sensitivity}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean iECR at each shift limit $\delta_{max}/\sigma_{pre}$, across 648 grid scenarios ($N_{sim}=2{,}000$, 25 shifts).}
+\label{tab:range-grid}
+\begin{tabular}{cccccl}
+\toprule
+$\delta_{max}/\sigma_{pre}$ & A & B & C & D & Ranking \\
+\midrule
+2 & 0.706 & 0.593 & 0.675 & 0.604 & A~$>$~C~$>$~D~$>$~B \\
+3 & 0.787 & 0.704 & 0.732 & 0.718 & A~$>$~C~$>$~D~$>$~B \\
+4 & 0.837 & 0.775 & 0.784 & 0.786 & A~$>$~D~$>$~C~$>$~B \\
+5 & 0.869 & 0.819 & 0.826 & 0.828 & A~$>$~D~$>$~C~$>$~B \\
+6 & 0.891 & 0.849 & 0.854 & 0.857 & A~$>$~D~$>$~C~$>$~B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ────────────────────────────────────────────────────────────
+\section{Unequal-Variance Robustness: Welch--Satterthwaite Check}
+\label{app:welch}
+
+Both tests pool variances throughout ($df = n_{pre}+n_{post}-2$), which is misspecified when $\sigma_{post}\neq\sigma_{pre}$.
+We therefore repeat the marginal $\sigma_{post}/\sigma_{pre}$ analysis with Welch--Satterthwaite versions of both tests, over a representative grid subset.
+Table~\ref{tab:welch} shows the result for Methods~A and~C, which determine the crossover.
+Welch lowers absolute iECR, but C still overtakes A at $\sigma_{post}/\sigma_{pre}\approx1.5$.
+Method~C's advantage under variance inflation is therefore genuine, not an artifact of pooling.
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean iECR for Methods~A and~C against the standard-deviation ratio, under the pooled and Welch procedures. Representative grid subset, $N_{sim}=2{,}000$.}
+\label{tab:welch}
+\begin{tabular}{ccccc}
+\toprule
+& \multicolumn{2}{c}{Pooled} & \multicolumn{2}{c}{Welch} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$\sigma_{post}/\sigma_{pre}$ & A & C & A & C \\
+\midrule
+0.50 & 0.879 & 0.734 & 0.877 & 0.724 \\
+0.75 & 0.891 & 0.765 & 0.885 & 0.761 \\
+1.00 & 0.893 & 0.800 & 0.883 & 0.797 \\
+1.25 & 0.884 & 0.836 & 0.867 & 0.825 \\
+1.50 & 0.865 & 0.867 & 0.837 & 0.841 \\
+2.00 & 0.800 & 0.891 & 0.749 & 0.830 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ────────────────────────────────────────────────────────────
+\section{Unconditional Margins}
+\label{app:unconditional}
+
+The main analysis fixes each margin at its population value (Section~\ref{sec:setup}).
+Here the full grid experiment is repeated with every margin re-estimated from each replicate's own simulated pre-change sample.
+Seeds and simulated datasets are those of Table~\ref{tab:ranking}; only the margin rule differs.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Method comparison with unconditional margins. Columns, grid, and simulation settings are as in Table~\ref{tab:ranking}.}
+\label{tab:uncond}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{19mm} c c c c c c c c@{}}
+\toprule
+Method & \shortstack{Mean\\iECR} & SD & \shortstack{min\\iECR} & iGZR & iPR & \shortstack{max\\GZR} & \shortstack{max\\PR} & \shortstack{EAC/\\$\sigma$} \\
+\midrule
+A: $\sigma$-Scaled   & 0.874 & 0.109 & 0.395 & 0.094 & 0.032 & 0.225 & 0.146 & 1.47 \\
+C: Effect-Size       & 0.831 & 0.087 & 0.488 & 0.019 & 0.150 & 0.036 & 0.447 & 2.28 \\
+D: Ppk-Informed      & 0.807 & 0.111 & 0.381 & 0.173 & 0.020 & 0.601 & 0.086 & 0.96 \\
+B: \%-of-Mean        & 0.800 & 0.112 & 0.381 & 0.146 & 0.054 & 0.500 & 0.170 & 1.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ranking is unchanged from Table~\ref{tab:ranking}.
+Only Method~C moves materially (mean iECR $0.822 \to 0.831$, minimum $0.337 \to 0.488$), as expected: the conditional design leaves its $\chi^2$ hedge against an underestimated $\sigma_{pre}$ unexercised.
+The gain is largest at small $n_{pre}$ ($+0.048$ at $n_{pre}=4$, $+0.003$ at $30$).
+Methods~A, B, and~D shift by at most $0.002$ in mean iECR.
+
+% ────────────────────────────────────────────────────────────
+\section{Method~D Feasibility Cliff under a Fixed Capability Target}
+\label{app:ppk-cliff}
+
+The main design uses a relative target, $Ppk_{target} = \rho\,Ppk_{pre}$.
+Consider instead a fixed target, $Ppk_{target} = 1.33$.
+For a centered process the margin is then zero until $S/\sigma_{pre} = 3\,Ppk_{target} \approx 4$, and positive only beyond it (Figure~\ref{fig:ppk-cliff}).
+Below the cliff no usable margin exists: a zero margin can never declare equivalence.
+We therefore report iECR only in the feasible region.
+There it peaks near $S/\sigma_{pre} = 5.25$, then declines as the widening margin admits paradoxes.
+The relative target ($\rho = 0.8$) scales with capability and avoids the cliff (Section~\ref{sec:discussion}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/ppk_feasibility_cliff.pdf}
+\caption{Method~D under a fixed target $Ppk_{target} = 1.33$, versus $S/\sigma_{pre}$. Left: $\mathrm{EAC}_D/\sigma_{pre}$. Right: iECR, plotted only where $\mathrm{EAC}_D > 0$. The dashed line marks $S/\sigma_{pre} = 3\,Ppk_{target} \approx 4$; gray marks the infeasible region. Centered process, $n_{pre}=n_{post}=20$, $N_{sim}=3{,}000$, 15 shifts.}
+\label{fig:ppk-cliff}
+\end{figure}
+
+% ────────────────────────────────────────────────────────────
+% ============================================================
+% I disabled this appendix on 2026-08-11: the exact TOST power
+% derivation (Owen/Phillips integral) and the minimum-sample-size notes.
+%
+% To bring it back I change \iffalse to \iftrue (or delete the \iffalse/\fi
+% pair) and restore the three cross-references I marked "IF I RESTORE APPENDIX H"
+% in Section 5 -- the results preamble, the sample-size sentence, and the
+% caption of the minimum-sample-size table.
+%
+% I cite Owen1965, Phillips1990 and Diletti1991 from the main text
+% while this block is off, so the attribution for the analytic power curves
+% and sample sizes survives. Re-enabling duplicates those citations
+% harmlessly; I lose no bibliography entry either way.
+% ============================================================
+\iffalse
+\section{Exact TOST Power Calculation}
+\label{app:mc-sample-size}
+
+\paragraph{The decision rule.}
+The decision probabilities of Section~\ref{subsec:baseline-ecr} (Figure~\ref{fig:oc}) are computed analytically, not by simulation.
+TOST concludes equivalence when
+\begin{align}
+-\Delta_M + t_c\,\se \;<\; \hat\delta \;<\; \Delta_M - t_c\,\se,
+\end{align}
+with $t_c = t_{1-\alpha_e,\,df}$ and $\se$ the pooled standard error.
+This window narrows as $\se$ grows.
+Noisy data therefore make equivalence harder to declare, whatever the true shift.
+
+\paragraph{Two random quantities.}
+Both one-sided tests read the same data, so they share the same $\hat\delta$ and the same $\se$.
+Their probabilities cannot be multiplied.
+The estimate $\hat\delta$ is normal about the true shift, $\hat\delta \sim \mathcal{N}(\delta_{true},\,\sigma_{eff}^2)$, where
+\begin{align}
+\sigma_{eff} = \sqrt{\sigma_{pre}^2/n_{pre} + \sigma_{post}^2/n_{post}}
+\end{align}
+is the \emph{true} standard error of the mean difference.
+$\se$ is the sample's estimate of $\sigma_{eff}$ and varies from replicate to replicate.
+
+\paragraph{Condition, then average.}
+Hold $\se$ fixed and the pass probability is a normal probability of landing inside the window.
+Averaging that over the sampling distribution of $\se$ gives the exact result, a special case of the bivariate non-central $t$ \cite{Owen1965} applied to TOST by \cite{Phillips1990}:
+\begin{align}
+    P(\text{TOST pass}\mid\delta_{true}) =& \int_0^\infty \Big[ \Phi\!\Big(\tfrac{\Delta_M - t_c\,\se(u) - \delta_{true}}{\sigma_{eff}}\Big) \notag \\
+    &- \Phi\!\Big(\tfrac{-\Delta_M + t_c\,\se(u) - \delta_{true}}{\sigma_{eff}}\Big)\Big]^{+} f_{\chi^2_{df}}(u)\,du.
+\end{align}
+The bracket is the pass probability for one value of $\se$: $\Phi$ is the standard normal CDF, so it is the chance of falling below the upper edge minus the chance of falling below the lower edge.
+The weight $f_{\chi^2_{df}}$ is the $\chi^2_{df}$ density, which says how often each $\se$ occurs.
+It enters because $df\,\hat\sigma^2/\sigma^2 = u \sim \chi^2_{df}$, giving $\se(u) = \sqrt{u/df}\,\sigma_{eff}$.
+At $u = df$ the estimate is exact; larger $u$ means a noisier sample and a narrower window.
+The clamp $[x]^{+} = \max(x,0)$ handles the empty case: once $t_c\,\se(u) \geq \Delta_M$ the window has negative width and no $\hat\delta$ can pass.
+This form assumes equal variances, $\sigma_{post}=\sigma_{pre}$, as at the baseline.
+
+\paragraph{Why the exact form.}
+A common shortcut treats the two one-sided tests separately and takes the smaller power, $\min\{F_{t'}(-t_c;\lambda^{(U)}),\,1-F_{t'}(t_c;\lambda^{(L)})\}$.
+That ignores the shared data and is only an upper bound \cite{Phillips1990}.
+It overstates the pass probability for tight margins at small shifts, such as Method~D near $\delta_{true}=0$.
+The D-test power is separate: a two-sided rejection probability at noncentrality $\delta_{true}/\sigma_{eff}$.
+It never involves $\Delta_M$, so one curve serves all four methods.
+
+\paragraph{Minimum sample sizes.}
+Sample-size determination for TOST is classical \cite{Diletti1991}.
+Table~\ref{tab:sample-size} uses the same expression at $\delta_{true}=0$.
+For each candidate group size we evaluate the integral and report the smallest size reaching 80\% and 90\%.
+The calculation is analytic, so the values carry no simulation error.
+Each margin is held at its baseline value (Table~\ref{tab:baseline-iecr}) so that only sample size varies; Method~C's margin would otherwise widen as $n_{pre}$ shrinks.
+\fi
+% ============================================================
+% END DISABLED Appendix H
+% ============================================================
+
+% ─────────────────────────────────────────────────
+\FloatBarrier
+\section{Application to Real Data: A Worked Example}
+\label{app:real-data}
+
+Three attributes from a real bulk-versus-packaged comparability dataset (Table~\ref{tab:rd-stats}) illustrate how the framework selects and benchmarks a margin.
+For each, the ECR diagnostic recommends an EAC method (Section~\ref{subsec:method-ranking}), tuned to that attribute's pre-change parameters (Section~\ref{sec:discussion}), and profiles it against a fixed $3\,s_{pre}$ user-defined margin (Table~\ref{tab:rd-compare}).
+Groups are small ($n=9$--21) with visibly unequal spreads (e.g.\ water SD: $0.12$ vs.\ $0.17$); the Welch robustness results (Appendix~\ref{app:welch}) are most material in exactly this regime.
+Impurities values (means $0.23$--$0.33$, SD up to $0.13$, bounded below by zero) are plausibly right-skewed, and the normality assumption of Section~\ref{sec:prelim} may be most consequential for this attribute.
+
+For assay and water the recommended margin outperforms on iECR (0.961 vs.\ 0.557; 0.934 vs.\ 0.663).
+For impurities the two are near-tied (0.971 vs.\ 0.977); the Ppk-Informed margin gives the lower gray-zone rate (max $GZR=0.007$ vs.\ $0.041$), the user-defined the lower paradox rate (max $PR=0.023$ vs.\ $0.084$)---surfacing that trade-off is the point of the diagnostic.
+
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Summary statistics for the three comparability attributes. Bulk is the pre-change group, packaged the post-change group.}
+\label{tab:rd-stats}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{16mm} l c c c@{}}
+\toprule
+Attribute       & Group     & $N$ & Mean & SD   \\
+\midrule
+Assay           & Bulk      & 21  & 99.2 & 1.38 \\
+                & Packaged  &  9  & 99.4 & 1.11 \\
+\addlinespace
+Impurities      & Bulk      & 21  & 0.33 & 0.08 \\
+                & Packaged  & 10  & 0.23 & 0.13 \\
+\addlinespace
+Water           & Bulk      & 20  & 1.32 & 0.12 \\
+                & Packaged  & 10  & 1.33 & 0.17 \\
+\bottomrule
+\end{tabular}
+\vspace{8pt}
+
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{$^{*}$ marks the higher-iECR margin.
+$\Delta$ is the absolute margin in data units; the calibration profile is simulated over $[0,4\sigma_{pre}]$ at each attribute's estimated parameters.}
+\label{tab:rd-compare}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{16mm} >{\raggedright\arraybackslash}p{20mm} c c c c c@{}}
+\toprule
+Attribute & Margin & $\Delta$ & iECR & \shortstack{min\\ECR} & \shortstack{max\\GZR} & \shortstack{max\\PR} \\
+\midrule
+Assay          & Effect-Size$^{*}$     & 1.881 & 0.961 & 0.824 & 0.114 & 0.062 \\
+               & User-Defined             & 4.140 & 0.557 & 0.011 & 0.000 & 0.990 \\
+\addlinespace
+Impurities     & Ppk-Informed          & 0.283 & 0.971 & 0.909 & 0.007 & 0.084 \\
+               & User-Defined$^{*}$       & 0.240 & 0.977 & 0.936 & 0.041 & 0.023 \\
+\addlinespace
+Water          & $\sigma$-Scaled$^{*}$ & 0.171 & 0.934 & 0.791 & 0.194 & 0.017 \\
+               & User-Defined             & 0.360 & 0.663 & 0.189 & 0.000 & 0.811 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

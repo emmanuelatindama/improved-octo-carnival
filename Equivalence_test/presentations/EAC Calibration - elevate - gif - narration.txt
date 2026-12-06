@@ -1,0 +1,427 @@
+EAC CALIBRATION - VIDEO NARRATION SCRIPT
+Deck: EAC Calibration - elevate - gif.pptx (16 slides)
+Approximate total running time: 11 to 12 minutes
+
+How to read this script
+- Lines in [square brackets] are stage directions and timing cues. Do not read them aloud.
+- Everything else is spoken text, word for word.
+- Each GIF plays at quarter speed and loops. The cue lines tell you which on-screen event to wait for,
+  so start a slide's GIF (advance to the slide) and begin speaking right away.
+- Loop lengths after the slow-down: Objective 45 s, each use-case GIF 28 s, Monte Carlo 48 s,
+  Baseline 41 s, Results 29 s, Tuning I 41 s, Tuning II 31 s, Flowchart 47 s, Resource saving 61 s, Real study teaser 28 s.
+- "sigma" is spoken as the word; on the slides it appears as the symbol.
+
+
+======================================================================
+SLIDE 1 - TITLE                                                 [~30 s]
+======================================================================
+
+Hello, and welcome. This is a short technical summary of our work on E A C calibration.
+E A C stands for equivalence acceptance criterion, which is the margin used in an equivalence test.
+
+The question we set out to answer is simple to state and surprisingly hard to settle:
+when a manufacturing process changes, how wide should the equivalence margin be,
+and how would we know whether the number we picked is a good one?
+
+Over the next twelve slides I will show you the problem, the metric we built to score a margin,
+what the simulation study found, and how to use the result on a real comparability protocol.
+
+
+======================================================================
+SLIDE 2 - OBJECTIVE                                            [~75 s]
+======================================================================
+
+[Start speaking as soon as the slide appears. The GIF shows two factories and a regulator.]
+
+Pharmaceutical process changes, such as a site transfer, a scale-up, or a new supplier,
+have to be assessed for equivalence between the pre-change and the post-change process.
+The standard tool is the two one-sided tests procedure, TOST, with a pre-specified margin.
+
+Regulators expect this. ICH Q5E and the FDA comparability guidance both require proof
+that the change has not affected product quality.
+
+[Cue: the margin bracket on the plot stretches wide and the stamp reads "PASSES... but shifted!"]
+
+Here is the catch. The verdict rests entirely on the margin.
+Watch what happens when the margin is too wide. The post-change process has genuinely shifted,
+and yet the test passes. A real change slips through.
+
+[Cue: the bracket shrinks to a narrow band and the stamp reads "FAILS... but unchanged!"]
+
+Now the margin is too narrow. The two processes are identical, nothing has moved,
+and the test fails anyway. A perfectly good process is rejected, and the team goes back to repeat work.
+
+[Cue: the bracket settles at plus or minus one point five sigma and the stamp reads "COHERENT".]
+
+And here is a margin that is coherent. It agrees with the data when the process is unchanged,
+and it catches the shift when the process has moved.
+
+So our objective is this: score any candidate margin for coherence,
+before it is written into a comparability protocol. Not after the study has been run.
+
+
+======================================================================
+SLIDE 3 - BUSINESS USE CASES                                    [~80 s]
+======================================================================
+
+[Four small GIFs loop at once. Point to each card as you reach it.]
+
+Why does this matter to the business? Four reasons.
+
+[Top left: auditor with magnifier, stamp "DEFENSIBLE".]
+
+First, regulatory defensibility. A margin that is derived from data, and scored,
+holds up under audit. A number that was picked to fit the result does not.
+That difference is what separates a clean inspection from remediation or a resubmission.
+
+[Top right: two lanes, "plan first" versus "find out afterwards", coin stacks.]
+
+Second, resource cost savings. If we know the margin and its performance before the change starts,
+we can compute the sample size we actually need and set monitoring limits up front.
+The alternative, shown in the lower lane, is to find out afterwards and repeat the study.
+
+[Bottom left: debate bubbles fade, stopwatch, gauge.]
+
+Third, internal decision speed. Margin discussions tend to run long because everyone has an opinion.
+With an in-app check, a proposed margin gets a score against the calibrated optimum,
+so the debate becomes a two-minute look at a number. Here the cost of the proposed choice is two hundredths.
+
+[Bottom right: Sponsor and CMO buildings, agreement being written, handshake.]
+
+Fourth, cleaner vendor and CMO agreements. When the margin and its expected performance are agreed
+before qualification runs, there is no argument later about what counts as a pass.
+
+
+======================================================================
+SLIDE 4 - A REAL STUDY, AS IT WAS REPORTED                       [~60 s]
+======================================================================
+
+[Cue: the table builds one row at a time; each row ends with a Yes or No and a small confidence-interval plot.]
+
+Before the method, a real case. Last spring we qualified the ViCell BLU cell counter as a replacement for the
+ViCell XR on belatacept process E. Side-by-side counts, three XR instruments, two BLU instruments, two operators,
+three samples per unit, and a TOST on every critical day for viable cell density and viability.
+The margin was three standard deviations of the XR measurements, by convention.
+
+Here are five of the seventeen tests exactly as they were reported. Four came out equivalent.
+The fifth, viability at passage eight, did not: BLU reads about two points lower than XR, and the confidence interval
+sits entirely outside the margin.
+
+[Cue: the magenta question box appears with the four use-case chips.]
+
+Two hundred and forty measurements went into these five tests, and the margin was never questioned.
+So hold this question: looking at the four use cases we just listed, what would our work have changed here?
+We will come back to it after the method.
+
+
+======================================================================
+SLIDE 5 - COMPARISON METRIC                                     [~70 s]
+======================================================================
+
+[Original slide, kept as is. The GIF shows the decision matrix and zone counts.]
+
+To score a margin we need a yardstick. Ours is built from two tests that practitioners already run
+on the same data: the TOST equivalence test, and the ordinary difference test, the t-test.
+
+Each simulated study lands in one of four cells.
+In two of them the tests agree. Either TOST passes and the t-test finds no difference,
+or TOST fails and the t-test does find one. We call those concordant.
+
+The other two cells are the interesting ones.
+If TOST fails but the t-test sees nothing, neither test reaches a conclusion. That is the gray zone,
+and it is the signature of a margin that is too narrow for the data.
+If TOST passes while the t-test flags a significant difference, we have a paradox:
+a detected difference that the margin has declared equivalent. That is the signature of a margin that is too wide.
+
+Counting the cells over many replicates gives three rates: the equivalence concordance rate, E C R,
+the gray zone rate, and the paradox rate.
+The two off-diagonal rates map onto familiar risks. The paradox rate quantifies a form of consumer risk:
+a real difference is declared equivalent. The gray zone rate quantifies a form of producer risk:
+an unchanged process is not confirmed equivalent, and a good process gets held up.
+We then trace E C R across true shifts from zero to four sigma and integrate it.
+That single number, the integrated E C R, or i E C R, is the coherence score for a margin.
+One is perfect agreement. Lower means the margin is out of step with the data.
+
+
+======================================================================
+SLIDE 6 - EAC METHODS                                           [~55 s]
+======================================================================
+
+[Original slide, kept as is.]
+
+We scored four families of margin that are in common use.
+
+Method A scales the margin to the pre-change standard deviation. The familiar default is one and a half sigma.
+
+Method B sets the margin as a percentage of the process mean. It ignores variability altogether.
+
+Method C is the effect-size method. It multiplies a standardized effect size by sigma,
+with a correction for sample size.
+
+Method D is informed by process capability. It derives the margin from the distance between the mean
+and the specification limits, so it asks a different question: not "is the process unchanged",
+but "is the process still capable".
+
+Each method carries one tuning parameter, which we will come back to when we talk about optimization.
+
+
+======================================================================
+SLIDE 7 - MONTE CARLO STUDY: 10,368 SCENARIOS                   [~75 s]
+======================================================================
+
+[Cue: the six factor cards light up one after another with a running product.]
+
+To compare the methods fairly we ran a full factorial Monte Carlo study.
+Six factors: the process mean, the specification half-width, the pre- and post-change sample sizes,
+the ratio of post to pre variability, and how far the process sits off center within its specification.
+
+[Cue: the product reaches 13,824 and the red line removes infeasible cells.]
+
+Multiplied out, that is thirteen thousand eight hundred twenty-four combinations.
+We dropped the cells where the post-change sample size fell outside the practical range of four to thirty,
+which leaves ten thousand three hundred sixty-eight scenarios.
+
+[Cue: the chips read four methods, twenty shifts, five thousand replicates, then "4.1 billion".]
+
+In every scenario we applied all four methods, swept twenty true shifts,
+and ran five thousand replicates of each. That is roughly four point one billion simulated test pairs.
+
+[Cue: the final line "every scenario -> ECR, GZR, PR curves -> iECR".]
+
+For each scenario and method we draw the samples, run TOST and the t-test, count the four zones,
+trace the three rate curves, and collapse them into one i E C R.
+The table on the right lists the factor levels, and below it are the prespecified default settings
+we used in this first pass. Tuning comes later.
+
+
+======================================================================
+SLIDE 8 - BASELINE SCENARIO: OPERATING CHARACTERISTICS          [~80 s]
+======================================================================
+
+[Cue: the orange post-change bell starts drifting away from the teal pre-change bell.]
+
+Let me make this concrete with one scenario from the grid.
+Mean fifty, specification half-width five, twenty samples on each side, process five percent off center.
+
+The teal curve is the pre-change process. The orange one is the post-change process,
+and I am dragging it to the right, from no shift up to four sigma.
+
+[Cue: the four colored margin brackets are stacked above the axis, with verdict chips on the right.]
+
+Above the axis are the four margins these methods produce for this scenario.
+D is the tightest, just under one sigma. A is one and a half sigma.
+C is about two sigma, and B is the widest at two and a half.
+
+Watch the verdict chips. At small shifts the narrow margin D goes gray:
+TOST cannot prove equivalence even though nothing has really moved.
+At moderate shifts the wide margins C and B go into paradox:
+the t-test clearly sees the shift, but the wide margin still calls it equivalent.
+
+[Cue: the ECR curves in the lower panel are drawing point by point; the legend shows "iECR so far".]
+
+The lower panel accumulates the result. Each E C R curve dips exactly where its margin and the data disagree.
+The legend keeps a running area under each curve.
+
+[Cue: the magenta box "ranking here: D > A > C > B" appears.]
+
+For this scenario the ranking is D, then A, then C, then B, with i E C R values of
+zero point nine five, zero point nine two, zero point seven eight and zero point six six.
+The two figures on the right show the same thing the traditional way: the TOST pass probability
+for each margin, against a single t-test power curve that all four share.
+
+One scenario is an illustration. The question is what happens across the whole grid.
+
+
+======================================================================
+SLIDE 9 - RESULTS ACROSS THE FULL GRID                          [~70 s]
+======================================================================
+
+[Cue: the four bars grow one by one, then the whiskers and value labels appear.]
+
+Across all ten thousand three hundred sixty-eight scenarios the picture changes.
+Method A, the sigma-scaled margin, comes out on top with a mean i E C R of zero point eight seven.
+Method C follows at zero point eight two, then D at zero point eight one, and B at zero point eight zero.
+
+The whiskers show one standard deviation across scenarios, and the small print under each name
+shows where the lost coherence went. For A and D it goes mostly into the gray zone.
+For C it goes almost entirely into paradox, which tells us C's default margin is too wide.
+
+[Cue: the magenta callout "ranking A > C > D > B holds at every n_pre and shift limit".]
+
+That ranking is stable. A leads at every sample size we studied, and at every shift limit.
+C overtakes A only when the post-change variability is at least one and a half times the pre-change variability.
+
+The violin plot on the right shows the spread per method. A is tight and close to one.
+D has the longest tail, because its margin collapses when the process sits near a specification limit.
+
+Finally, the margin also sets the sample size a study needs. Table 3 shows that D's narrow margin
+requires twenty to twenty-five samples per group to pass reliably, where A gets by with far fewer.
+
+
+======================================================================
+SLIDE 10 - TUNING: A MARGIN CAN BE TOO WIDE OR TOO NARROW        [~65 s]
+======================================================================
+
+[Cue: the GIF shrinks one candidate margin step by step and the iECR rises, peaks, then falls.]
+
+So far every method has been run at its prespecified default. The next question is whether the defaults
+are any good, or whether a method is being judged on a poor setting.
+
+Watch the animation. We take one method and walk its tuning parameter from a wide margin toward a narrow one.
+The i E C R climbs, reaches a peak at an interior value, and then falls away again.
+That peak is the coherent margin for this method. Both sides of it are a loss:
+too wide buys paradox, too narrow buys gray zone.
+
+[Point to the table on the right.]
+
+We did this systematically with a two-stage sweep for each method.
+Stage one is the coarse grid you see in the table, run on a subset of one hundred sixty-two scenarios
+chosen to span sample sizes and specification geometry.
+Stage two is a fifteen-point fine grid around the best coarse value.
+The parameter that maximizes the mean i E C R is the tuned optimum, theta star,
+and we then compare the prespecified default against it.
+
+
+======================================================================
+SLIDE 11 - TUNING PARAMETER OPTIMIZATION: WHERE EACH METHOD PEAKS   [~75 s]
+======================================================================
+
+[Cue: the four fine-sweep curves reveal point by point; a star lands on each peak.]
+
+Here are the fine sweeps. Each panel is one method, the star marks theta star,
+and the dashed line is the prespecified default we used in the main study.
+
+For Method A, the default lambda of one point five already sits on the plateau.
+The optimum is one point four three, and the peak i E C R is zero point nine one.
+The industry default was close to right.
+
+Method C is the big mover. Its default effect size of one point five is too wide.
+Pulling it down to one point zero lifts the mean i E C R to zero point nine three, the highest of all four.
+
+Method B peaks at a margin of about four percent of the mean, at zero point eight four.
+Method D peaks at a capability factor of about zero point eight three, at zero point eight four.
+
+[Cue: all four stars are placed; the GIF holds on the final frame.]
+
+Two things to take away. First, B and D stay below zero point eight five even at their best setting.
+The metric is separating methods, not just settings.
+Second, tuning changes the ranking. Untuned it was A, C, D, B. Tuned, it becomes C, A, D, B.
+Table 6 on the right lists every default and optimum side by side.
+
+
+======================================================================
+SLIDE 12 - BUSINESS EXAMPLE 1: RESOURCE SAVING                   [~95 s]
+======================================================================
+
+[Cue: the GIF opens on the five-row table with the right panel still empty.]
+
+Back to the ViCell study from slide four, and to the second use case: resource cost savings.
+Thirty measurements went into each of those tests, and up to ninety where passages were pooled.
+
+Here is the question we asked afterwards. With a coherent margin chosen up front, how much of that data
+did the decision actually need? We kept both operators as a quality control, capped each instrument type
+at sixteen measurements, required eighty percent power, and then replayed the test on every possible
+subset of that reduced design. A design only counts if every single pick gives the same verdict as the full study.
+
+[Cue: the first row lights up; the dots on the right thin out and the counter reads 60 to 20.]
+
+Take VCD on Day 3 of passages three to five. Sixty measurements were taken. One sample per unit instead
+of three gives twenty, and all three picks say equivalent, exactly as the full study did.
+
+[Cue: the confidence chips appear under the stamp.]
+
+Now look at the chips. The reduced design is not a weaker test. Its i E C R rose from zero point eight four
+to zero point nine four, the maximum paradox rate fell from zero point eight six to zero point one four,
+and power is still ninety-nine percent. Oversampling had been breeding paradox: with sixty points
+the t-test flags shifts the margin still accepts. Measuring less actually made the decision more coherent.
+
+[Cue: rows two and three, the single-passage VCD tests, play through.]
+
+For the single-passage tests the saving is forty percent. There the cut does cost a little:
+i E C R drops by one to three hundredths and the grey-zone risk rises, but it stays below zero point three
+and power stays at ninety percent or better.
+
+[Cue: the viability row for passages three to six, ninety dots thinning to twenty.]
+
+Viability across passages three to six is the largest saving. Ninety measurements become twenty,
+and all twelve possible picks agree. Again the paradox rate collapses, from zero point nine seven to zero point one nine.
+
+[Cue: the last row, viability passage eight, with the red "Not equivalent" line.]
+
+The last row is the one test in the study that failed. With sixteen measurements instead of thirty,
+every one of the nine picks still fails. A real difference of nearly four sigma does not hide in a smaller sample,
+and with the margin and sample size planned up front we would have known the failure was detectable before spending anything.
+
+[Cue: the closing frame with the "RESOURCES SAVED" stamp.]
+
+Across these five tests, two hundred forty measurements were taken and ninety-two were needed.
+Sixty-two percent fewer, every verdict unchanged, and the reduced designs sit at an i E C R of zero point nine two or better
+with power from ninety to ninety-nine percent. Plan the margin and the sample size first, then measure only what the decision needs.
+
+
+======================================================================
+SLIDE 13 - BUSINESS EXAMPLE 2: DECISION FLOWCHART               [~90 s]
+======================================================================
+
+[Cue: the GIF shows the business-example table on the left and the flowchart on the right, unhighlighted.]
+
+The second example is a different comparability dataset, with three quality attributes.
+The flowchart on the right routes each quality attribute
+to a method based on its scientific basis. The table on the left is a worked example with three attributes,
+comparing the flowchart's pick, marked with a star, against the margin the team had originally proposed.
+
+[Cue: the Assay rows turn red and the Method C box lights up.]
+
+Assay first. Here the team can state a meaningful effect size, a shift that would matter clinically.
+That routes to Method C. Its i E C R is zero point nine six.
+The user-defined margin scores zero point five six. The original number was far too wide.
+
+[Cue: the Impurities rows turn purple and the Method D box lights up.]
+
+Impurities. The real question is capability against the specification limit,
+so the flowchart selects Method D. Both margins score above zero point nine seven here.
+The team's proposal was already coherent, and now we can say so with evidence.
+
+[Cue: the Water rows turn teal and the Method A box lights up.]
+
+Water content. There is no dominant clinical or capability argument,
+so the margin is simply scaled to variability, Method A.
+It scores zero point nine three against zero point six six for the user-defined margin.
+
+[Cue: the GIF holds on the final frame.]
+
+Three attributes, three different methods, and in two of the three cases the originally proposed margin
+would have cost a large fraction of the test's coherence.
+That is exactly the check we want to run before the protocol is signed, not after the data are in.
+
+
+======================================================================
+SLIDE 14 - QUESTIONS                                            [~20 s]
+======================================================================
+
+That is the summary. The margin is the decision, the i E C R tells you how good the decision is,
+and the flowchart tells you where to start.
+
+If you have questions or want this run on one of your own attributes,
+reach out to Global Statistics at statistics at B M S dot com.
+
+
+======================================================================
+SLIDE 15 - REFERENCES                                           [~15 s]
+======================================================================
+
+[Leave on screen while you speak; no need to read the list.]
+
+The references are listed here, including our internal standard practice for equivalence testing,
+the foundational TOST papers by Westlake and Schuirmann, and the EMA reflection paper
+on comparative assessment of quality attributes.
+
+
+======================================================================
+SLIDE 16 - END
+======================================================================
+
+Thank you for watching.
+
+[End recording.]
+

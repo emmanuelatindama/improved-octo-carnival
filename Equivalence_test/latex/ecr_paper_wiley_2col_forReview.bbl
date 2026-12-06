@@ -1,0 +1,258 @@
+\begin{thebibliography}{10}
+\providecommand \doibase [0]{http://dx.doi.org/}%
+
+\bibitem{Schuirmann1987}
+Schuirmann DJ. A comparison of the two one-sided tests procedure and the power
+  approach for assessing the equivalence of average bioavailability. {\it
+  Journal of Pharmacokinetics and Biopharmaceutics} 1987\string; 15(6)\string:
+  657--680.
+\newblock \href {\doibase 10.1007/BF01068419} {doi: 10.1007/BF01068419}
+
+\bibitem{Westlake1972}
+Westlake WJ. Use of confidence intervals in analysis of comparative
+  bioavailability trials. {\it Journal of Pharmaceutical Sciences} 1972\string;
+  61(8)\string: 1340--1341.
+\newblock \href {\doibase 10.1002/jps.2600610845} {doi: 10.1002/jps.2600610845}
+
+\bibitem{Wellek2010}
+Wellek S. {\it Testing Statistical Hypotheses of Equivalence and
+  Noninferiority}.
+\newblock CRC Press.
+\newblock 2nd~ed.
+\newblock 2010.
+
+\bibitem{FDA2022}
+{FDA}. Comparability Protocols for Postapproval Changes to the Chemistry,
+  Manufacturing, and Controls Information in an NDA, ANDA, or BLA: Guidance for
+  Industry. U.S.\ Food and Drug Administration, Center for Drug Evaluation and
+  Research (CDER) and Center for Biologics Evaluation and Research (CBER);
+  2022.
+\newblock Final guidance; supersedes the 2003 draft.
+
+\bibitem{ICH2004}
+{ICH}. Q5E: Comparability of biotechnological/biological products subject to
+  changes in their manufacturing process. International Council for
+  Harmonisation;  2004.
+
+\bibitem{Limentani2005}
+Limentani GB, Ringo MC, Ye F, Bergquist ML, McSorley EO. Beyond the $t$-test:
+  Statistical equivalence testing. {\it Analytical Chemistry} 2005\string;
+  77(11)\string: 221A--226A.
+\newblock \href {\doibase 10.1021/ac053390m} {doi: 10.1021/ac053390m}
+
+\bibitem{Stangler2019}
+Stangler T, Schiestl M. Similarity assessment of quality attributes of
+  biological medicines: the calculation of operating characteristics to compare
+  different statistical approaches. {\it AAPS Open} 2019\string; 5\string: 4.
+\newblock \href {\doibase 10.1186/s41120-019-0033-9} {doi:
+  10.1186/s41120-019-0033-9}
+
+\bibitem{Yassouridis2021}
+Yassouridis C, D{\"u}rauer A, Scharl T, Leisch F, Brocard C, Tscheliessnig AL.
+  Strategy to equivalence testing for development and scale up of
+  biopharmaceutical downstream processes. {\it Chemical Engineering Science}
+  2021\string; 235\string: 116497.
+\newblock \href {\doibase 10.1016/j.ces.2021.116497} {doi:
+  10.1016/j.ces.2021.116497}
+
+\bibitem{EMA2021}
+{EMA}. Reflection paper on statistical methodology for the comparative
+  assessment of quality attributes in drug development. European Medicines
+  Agency;  2021.
+\newblock EMA/CHMP/138502/2017.
+
+\bibitem{Yu2017a}
+Yu B, Zeng L, Yang H. A risk-based approach to setting acceptance criteria for
+  pharmaceutical process comparability. {\it Journal of Pharmaceutical
+  Innovation} 2017\string; 12(4)\string: 357--366.
+\newblock \href {\doibase 10.1007/s12247-017-9295-8} {doi:
+  10.1007/s12247-017-9295-8}
+
+\bibitem{Yu2017b}
+Yu B, Zeng L, Yang H. Determination of acceptance criteria and sample sizes for
+  accelerated stability comparability studies for biologics. {\it Biologicals}
+  2017\string; 49\string: 46--50.
+\newblock \href {\doibase 10.1016/j.biologicals.2017.07.001} {doi:
+  10.1016/j.biologicals.2017.07.001}
+
+\bibitem{Chatfield2009}
+Chatfield MJ, Borman PJ. Acceptance criteria for method equivalency
+  assessments. {\it Analytical Chemistry} 2009\string; 81(24)\string:
+  9841--9848.
+\newblock \href {\doibase 10.1021/ac901944t} {doi: 10.1021/ac901944t}
+
+\bibitem{Chatfield2011}
+Chatfield MJ, Borman PJ, Damjanov I. Evaluating change during pharmaceutical
+  product development and manufacture --- comparability and equivalence. {\it
+  Quality and Reliability Engineering International} 2011\string; 27(5)\string:
+  629--640.
+\newblock \href {\doibase 10.1002/qre.1230} {doi: 10.1002/qre.1230}
+
+\bibitem{Little2015}
+Little TA. Equivalence testing for comparability. {\it BioPharm International}
+  2015\string; 28(2)\string: 45--48.
+
+\bibitem{Burdick2013}
+Burdick RK, Sidor L. Establishment of an equivalence acceptance criterion for
+  accelerated stability studies. {\it Journal of Biopharmaceutical Statistics}
+  2013\string; 23(4)\string: 730--743.
+\newblock \href {\doibase 10.1080/10543406.2013.789891} {doi:
+  10.1080/10543406.2013.789891}
+
+\bibitem{BurdickEtAl2017CMC}
+Burdick RK, LeBlond DJ, Pfahler LB, et al. {\it Statistical Applications for
+  Chemistry, Manufacturing and Controls (CMC) in the Pharmaceutical Industry}.
+\newblock Cham: Springer International Publishing.
+\newblock 2017.
+\newblock \doi{10.1007/978-3-319-50186-4}.
+
+\bibitem{Goeman2010}
+Goeman JJ, Solari A, Stijnen T. Three-sided hypothesis testing: Simultaneous
+  testing of superiority, equivalence and inferiority. {\it Statistics in
+  Medicine} 2010\string; 29(20)\string: 2117--2125.
+\newblock \href {\doibase 10.1002/sim.4002} {doi: 10.1002/sim.4002}
+
+\bibitem{Lakens2017}
+Lakens D. Equivalence tests: A practical primer for $t$ tests, correlations,
+  and meta-analyses. {\it Social Psychological and Personality Science}
+  2017\string; 8(4)\string: 355--362.
+\newblock \href {\doibase 10.1177/1948550617697177} {doi:
+  10.1177/1948550617697177}
+
+\bibitem{Lakens2018}
+Lakens D, Scheel AM, Isager PM. Equivalence testing for psychological research:
+  A tutorial. {\it Advances in Methods and Practices in Psychological Science}
+  2018\string; 1(2)\string: 259--269.
+\newblock \href {\doibase 10.1177/2515245918770963} {doi:
+  10.1177/2515245918770963}
+
+\bibitem{Isager2024}
+Isager PM, Fitzgerald J. Three-sided testing to establish practical
+  significance: A tutorial. Tinbergen Institute Discussion Paper No.~TI
+  2024-077/III;  2024.
+
+\bibitem{Campbell2018}
+Campbell H, Gustafson P. Conditional equivalence testing: An alternative remedy
+  for publication bias. {\it PLOS ONE} 2018\string; 13(4)\string: e0195145.
+\newblock \href {\doibase 10.1371/journal.pone.0195145} {doi:
+  10.1371/journal.pone.0195145}
+
+\bibitem{Blume2018}
+Blume JD, {D'Agostino McGowan} L, Dupont WD, Greevy RA. Second-generation
+  $p$-values: Improved rigor, reproducibility, \& transparency in statistical
+  analyses. {\it PLOS ONE} 2018\string; 13(3)\string: e0188299.
+\newblock \href {\doibase 10.1371/journal.pone.0188299} {doi:
+  10.1371/journal.pone.0188299}
+
+\bibitem{Blume2019}
+Blume JD, Greevy RA, Welty VF, Smith JR, Dupont WD. An introduction to
+  second-generation $p$-values. {\it The American Statistician} 2019\string;
+  73(sup1)\string: 157--167.
+\newblock \href {\doibase 10.1080/00031305.2018.1537893} {doi:
+  10.1080/00031305.2018.1537893}
+
+\bibitem{Lakens2020}
+Lakens D, Delacre M. Equivalence testing and the second generation $p$-value.
+  {\it Meta-Psychology} 2020\string; 4\string: MP.2018.933.
+\newblock \href {\doibase 10.15626/MP.2018.933} {doi: 10.15626/MP.2018.933}
+
+\bibitem{Koobs2026}
+Koobs S, Koning NW. Equivalence testing with data-dependent and post-hoc
+  equivalence margins. arXiv preprint arXiv:2603.16213;  2026.
+
+\bibitem{Kruschke2018}
+Kruschke JK. Rejecting or accepting parameter values in Bayesian estimation.
+  {\it Advances in Methods and Practices in Psychological Science} 2018\string;
+  1(2)\string: 270--280.
+\newblock \href {\doibase 10.1177/2515245918771304} {doi:
+  10.1177/2515245918771304}
+
+\bibitem{Kruschke2017blog}
+Kruschke JK. Equivalence testing (two one-sided test) and NHST compared with
+  HDI and ROPE [Blog post]. \emph{Doing Bayesian Data Analysis};  2017.
+\newblock
+  \url{https://doingbayesiandataanalysis.blogspot.com/2017/02/equivalence-testing-two-one-sided-test.html}.
+
+\bibitem{Linde2023}
+Linde M, Tendeiro JN, Selker R, Wagenmakers EJ, {van Ravenzwaaij} D. Decisions
+  about equivalence: A comparison of TOST, HDI-ROPE, and the Bayes factor. {\it
+  Psychological Methods} 2023\string; 28(3)\string: 740--755.
+\newblock \href {\doibase 10.1037/met0000402} {doi: 10.1037/met0000402}
+
+\bibitem{Dienes2018}
+Dienes Z, McLatchie N. Four reasons to prefer Bayesian analyses over
+  significance testing. {\it Psychonomic Bulletin \& Review} 2018\string;
+  25(1)\string: 207--218.
+\newblock \href {\doibase 10.3758/s13423-017-1266-z} {doi:
+  10.3758/s13423-017-1266-z}
+
+\bibitem{Montgomery2019}
+Montgomery DC. {\it Introduction to Statistical Quality Control}.
+\newblock Wiley.
+\newblock 8th~ed.
+\newblock 2019.
+
+\bibitem{FDA2017AnalyticalSimilarity}
+{FDA}. Statistical Approaches to Evaluate Analytical Similarity: Draft Guidance
+  for Industry. U.S.\ Food and Drug Administration, Docket No.\
+  FDA-2017-D-5525;  2017.
+\newblock Withdrawn 21 June 2018.
+
+\bibitem{WangChow2017}
+Wang T, Chow SC. On the establishment of equivalence acceptance criterion in
+  analytical similarity assessment. {\it Journal of Biopharmaceutical
+  Statistics} 2017\string; 27(2)\string: 206--212.
+\newblock \href {\doibase 10.1080/10543406.2016.1265539} {doi:
+  10.1080/10543406.2016.1265539}
+
+\bibitem{FDA2018WithdrawalNotice}
+{FDA}. FDA Withdraws Draft Guidance for Industry: Statistical Approaches to
+  Evaluate Analytical Similarity. U.S.\ Food and Drug Administration, Drug
+  Safety and Availability notice;  2018.
+
+\bibitem{ICH2024M13A}
+{ICH}. M13A: Bioequivalence for immediate-release solid oral dosage forms.
+  International Council for Harmonisation;  2024.
+\newblock Harmonised guideline, Step~4 document, adopted 23~July 2024.
+
+\bibitem{Owen1965}
+Owen DB. A special case of a bivariate non-central $t$-distribution. {\it
+  Biometrika} 1965\string; 52(3--4)\string: 437--446.
+\newblock \href {\doibase 10.1093/biomet/52.3-4.437} {doi:
+  10.1093/biomet/52.3-4.437}
+
+\bibitem{Phillips1990}
+Phillips KF. Power of the two one-sided tests procedure in bioequivalence. {\it
+  Journal of Pharmacokinetics and Biopharmaceutics} 1990\string; 18(2)\string:
+  137--144.
+\newblock \href {\doibase 10.1007/BF01063556} {doi: 10.1007/BF01063556}
+
+\bibitem{Diletti1991}
+Diletti E, Hauschke D, Steinijans VW. Sample size determination for
+  bioequivalence assessment by means of confidence intervals. {\it
+  International Journal of Clinical Pharmacology, Therapy, and Toxicology}
+  1991\string; 29(1)\string: 1--8.
+
+\bibitem{Zahel2022}
+Zahel T. A novel bootstrapping test for analytical biosimilarity. {\it The AAPS
+  Journal} 2022\string; 24(6)\string: 112.
+\newblock \href {\doibase 10.1208/s12248-022-00749-3} {doi:
+  10.1208/s12248-022-00749-3}
+
+\bibitem{Fitzgerald2024}
+Fitzgerald J. The need for equivalence testing in economics. I4R Discussion
+  Paper Series No.~125;  2024.
+
+\bibitem{Serlin1985}
+Serlin RC, Lapsley DK. Rationality in psychological research: The good-enough
+  principle. {\it American Psychologist} 1985\string; 40(1)\string: 73--83.
+\newblock \href {\doibase 10.1037/0003-066X.40.1.73} {doi:
+  10.1037/0003-066X.40.1.73}
+
+\bibitem{Cohen1988}
+Cohen J. {\it Statistical Power Analysis for the Behavioral Sciences}.
+\newblock Lawrence Erlbaum Associates.
+\newblock 2nd~ed.
+\newblock 1988.
+
+\end{thebibliography}

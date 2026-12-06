@@ -1,0 +1,30 @@
+\begin{thebibliography}{1}
+\providecommand \doibase [0]{http://dx.doi.org/}%
+
+\bibitem{Atindama2026ECR}
+Atindama E, Asfha H, Meng Q, Nagle P. Equivalence Concordance Rate ({ECR}): A
+  Framework for Comparing and Calibrating Equivalence Acceptance Criteria.
+  Manuscript submitted to \emph{Pharmaceutical Statistics};  2026.
+
+\bibitem{Moura2021Lean4}
+{de Moura} L, Ullrich S. The {Lean} 4 theorem prover and programming language.
+  In: Automated Deduction -- CADE 28 (Lecture Notes in Computer Science 12699).
+  Springer; 2021\string: 625--635
+
+\bibitem{mathlib2020}
+{The mathlib Community}. The {Lean} mathematical library. In: Proceedings of
+  the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs
+  (CPP 2020). ACM; 2020\string: 367--381
+
+\bibitem{Casella2002}
+Casella G, Berger RL. {\it Statistical Inference}.
+\newblock Pacific Grove, CA: Duxbury.
+\newblock 2~ed.
+\newblock 2002.
+
+\bibitem{WilsonHilferty1931}
+Wilson EB, Hilferty MM. The distribution of chi-square. {\it Proceedings of the
+  National Academy of Sciences} 1931\string; 17(12)\string: 684--688.
+\newblock \href {\doibase 10.1073/pnas.17.12.684} {doi: 10.1073/pnas.17.12.684}
+
+\end{thebibliography}

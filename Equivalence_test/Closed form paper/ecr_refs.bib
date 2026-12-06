@@ -1,0 +1,487 @@
+% ecr_refs.bib -- bibliography for ecr_paper_wiley_2col_forReview.tex
+%
+% Style: WileyNJD-AMA.bst (selected automatically by the [AMA] class option).
+% That style emits entries in FIRST-CITATION ORDER and applies no sorting, so
+% reference 1 is the first reference cited, and BibTeX drops any entry that is
+% never cited. Order in this file is therefore irrelevant -- do not hand-sort it.
+%
+% Notes on the style's quirks, so fields are not added in vain:
+%   * `url` is IGNORED by WileyNJD-AMA.bst. Put locators in `note` instead.
+%   * book entries do not print `doi`; the book DOI below is carried in `note`.
+%   * More than 6 authors is truncated to the first 3 + "et al." automatically,
+%     so give the FULL author list and let the style abbreviate.
+%   * Do NOT write "and others" -- this style prints it literally as "others".
+%   * techreport entries REQUIRE an `address` field (the style errors without
+%     one), so discussion papers are misc entries with `howpublished` instead.
+%   * Never write an entry-type token in a comment -- BibTeX reads it as the
+%     start of a real entry, even mid-comment.
+%
+% Author lists, volume/issue/pages and years were checked against the Crossref
+% record for every entry carrying a DOI (2026-08-04). Where Crossref disagrees
+% with the published article on capitalization (Mclatchie, MCSorley) the
+% published form is used.
+
+% ---------------------------------------------------------------- foundations
+@article{Schuirmann1987,
+  author  = {Schuirmann, Donald J.},
+  title   = {A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  year    = {1987},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  doi     = {10.1007/BF01068419}
+}
+
+@article{Westlake1972,
+  author  = {Westlake, Wilfred J.},
+  title   = {Use of confidence intervals in analysis of comparative bioavailability trials},
+  journal = {Journal of Pharmaceutical Sciences},
+  year    = {1972},
+  volume  = {61},
+  number  = {8},
+  pages   = {1340--1341},
+  doi     = {10.1002/jps.2600610845}
+}
+
+@book{Wellek2010,
+  author    = {Wellek, Stefan},
+  title     = {Testing Statistical Hypotheses of Equivalence and Noninferiority},
+  edition   = {2nd},
+  publisher = {CRC Press},
+  year      = {2010}
+}
+
+% ---------------------------------------------------------------- regulatory
+@misc{FDA2022,
+  author       = {{FDA}},
+  title        = {Comparability Protocols for Postapproval Changes to the Chemistry, Manufacturing, and Controls Information in an NDA, ANDA, or BLA: Guidance for Industry},
+  howpublished = {U.S.\ Food and Drug Administration, Center for Drug Evaluation and Research (CDER) and Center for Biologics Evaluation and Research (CBER)},
+  year         = {2022},
+  note         = {Final guidance, October 2022; finalizes the 2016 revised draft, which updated the 2003 draft}
+}
+
+@misc{FDA2017AnalyticalSimilarity,
+  author       = {{FDA}},
+  title        = {Statistical Approaches to Evaluate Analytical Similarity: Draft Guidance for Industry},
+  howpublished = {U.S.\ Food and Drug Administration, Docket No.\ FDA-2017-D-5525},
+  year         = {2017},
+  note         = {Withdrawn 21 June 2018}
+}
+
+@misc{FDA2018WithdrawalNotice,
+  author       = {{FDA}},
+  title        = {FDA Withdraws Draft Guidance for Industry: Statistical Approaches to Evaluate Analytical Similarity},
+  howpublished = {U.S.\ Food and Drug Administration, Drug Safety and Availability notice},
+  year         = {2018}
+}
+
+@misc{ICH2004,
+  author       = {{ICH}},
+  title        = {Q5E: Comparability of biotechnological/biological products subject to changes in their manufacturing process},
+  howpublished = {International Council for Harmonisation},
+  year         = {2004}
+}
+
+@misc{ICH2024M13A,
+  author       = {{ICH}},
+  title        = {M13A: Bioequivalence for immediate-release solid oral dosage forms},
+  howpublished = {International Council for Harmonisation},
+  year         = {2024},
+  note         = {Harmonised guideline, Step~4 document, adopted 23~July 2024}
+}
+
+@misc{EMA2021,
+  author       = {{EMA}},
+  title        = {Reflection paper on statistical methodology for the comparative assessment of quality attributes in drug development},
+  howpublished = {European Medicines Agency},
+  year         = {2021},
+  note         = {EMA/CHMP/138502/2017}
+}
+
+% ------------------------------------------------- equivalence in CMC / biotech
+@article{Limentani2005,
+  author  = {Limentani, Giselle B. and Ringo, Moira C. and Ye, Feng and Bergquist, Mandy L. and McSorley, Ellen O.},
+  title   = {Beyond the $t$-test: Statistical equivalence testing},
+  journal = {Analytical Chemistry},
+  year    = {2005},
+  volume  = {77},
+  number  = {11},
+  pages   = {221A--226A},
+  doi     = {10.1021/ac053390m}
+}
+
+@article{Stangler2019,
+  author  = {Stangler, Thomas and Schiestl, Martin},
+  title   = {Similarity assessment of quality attributes of biological medicines: the calculation of operating characteristics to compare different statistical approaches},
+  journal = {AAPS Open},
+  year    = {2019},
+  volume  = {5},
+  pages   = {4},
+  doi     = {10.1186/s41120-019-0033-9}
+}
+
+@article{Yassouridis2021,
+  author  = {Yassouridis, Christina and D{\"u}rauer, Astrid and Scharl, Theresa and Leisch, Friedrich and Brocard, C{\'e}cile and Tscheliessnig, Anne-Luise},
+  title   = {Strategy to equivalence testing for development and scale up of biopharmaceutical downstream processes},
+  journal = {Chemical Engineering Science},
+  year    = {2021},
+  volume  = {235},
+  pages   = {116497},
+  doi     = {10.1016/j.ces.2021.116497}
+}
+
+@article{Yu2017a,
+  author  = {Yu, Binbing and Zeng, Lingmin and Yang, Harry},
+  title   = {A risk-based approach to setting acceptance criteria for pharmaceutical process comparability},
+  journal = {Journal of Pharmaceutical Innovation},
+  year    = {2017},
+  volume  = {12},
+  number  = {4},
+  pages   = {357--366},
+  doi     = {10.1007/s12247-017-9295-8}
+}
+
+@article{Yu2017b,
+  author  = {Yu, Binbing and Zeng, Lingmin and Yang, Harry},
+  title   = {Determination of acceptance criteria and sample sizes for accelerated stability comparability studies for biologics},
+  journal = {Biologicals},
+  year    = {2017},
+  volume  = {49},
+  pages   = {46--50},
+  doi     = {10.1016/j.biologicals.2017.07.001}
+}
+
+@article{Chatfield2009,
+  author  = {Chatfield, Marion J. and Borman, Phil J.},
+  title   = {Acceptance criteria for method equivalency assessments},
+  journal = {Analytical Chemistry},
+  year    = {2009},
+  volume  = {81},
+  number  = {24},
+  pages   = {9841--9848},
+  doi     = {10.1021/ac901944t}
+}
+
+@article{Chatfield2011,
+  author  = {Chatfield, Marion J. and Borman, Phil J. and Damjanov, Ivana},
+  title   = {Evaluating change during pharmaceutical product development and manufacture --- comparability and equivalence},
+  journal = {Quality and Reliability Engineering International},
+  year    = {2011},
+  volume  = {27},
+  number  = {5},
+  pages   = {629--640},
+  doi     = {10.1002/qre.1230}
+}
+
+@article{Little2015,
+  author  = {Little, Thomas A.},
+  title   = {Equivalence testing for comparability},
+  journal = {BioPharm International},
+  year    = {2015},
+  volume  = {28},
+  number  = {2},
+  pages   = {45--48}
+}
+
+@article{Burdick2013,
+  author  = {Burdick, Richard K. and Sidor, Leslie},
+  title   = {Establishment of an equivalence acceptance criterion for accelerated stability studies},
+  journal = {Journal of Biopharmaceutical Statistics},
+  year    = {2013},
+  volume  = {23},
+  number  = {4},
+  pages   = {730--743},
+  doi     = {10.1080/10543406.2013.789891}
+}
+
+@book{BurdickEtAl2017CMC,
+  author    = {Burdick, Richard K. and LeBlond, David J. and Pfahler, Lori B. and Quiroz, Jorge and Sidor, Leslie and Vukovinsky, Kimberly and Zhang, Lanju},
+  title     = {Statistical Applications for Chemistry, Manufacturing and Controls (CMC) in the Pharmaceutical Industry},
+  publisher = {Springer International Publishing},
+  address   = {Cham},
+  year      = {2017},
+  note      = {\doi{10.1007/978-3-319-50186-4}}
+}
+
+% ------------------------------------------------- three-sided / TOST literature
+@article{Goeman2010,
+  author  = {Goeman, Jelle J. and Solari, Aldo and Stijnen, Theo},
+  title   = {Three-sided hypothesis testing: Simultaneous testing of superiority, equivalence and inferiority},
+  journal = {Statistics in Medicine},
+  year    = {2010},
+  volume  = {29},
+  number  = {20},
+  pages   = {2117--2125},
+  doi     = {10.1002/sim.4002}
+}
+
+@article{Lakens2017,
+  author  = {Lakens, Dani{\"e}l},
+  title   = {Equivalence tests: A practical primer for $t$ tests, correlations, and meta-analyses},
+  journal = {Social Psychological and Personality Science},
+  year    = {2017},
+  volume  = {8},
+  number  = {4},
+  pages   = {355--362},
+  doi     = {10.1177/1948550617697177}
+}
+
+@article{Lakens2018,
+  author  = {Lakens, Dani{\"e}l and Scheel, Anne M. and Isager, Peder M.},
+  title   = {Equivalence testing for psychological research: A tutorial},
+  journal = {Advances in Methods and Practices in Psychological Science},
+  year    = {2018},
+  volume  = {1},
+  number  = {2},
+  pages   = {259--269},
+  doi     = {10.1177/2515245918770963}
+}
+
+@article{Isager2024,
+  author  = {Isager, Peder M. and Fitzgerald, Jack},
+  title   = {Three-sided testing to establish practical significance: A tutorial},
+  journal = {Advances in Methods and Practices in Psychological Science},
+  year    = {2026},
+  volume  = {9},
+  number  = {2},
+  doi     = {10.1177/25152459251412435},
+  note    = {Previously circulated as Tinbergen Institute Discussion Paper No.~24-077/III (2024)}
+}
+
+% ------------------------------------------------- second-generation p-values etc.
+@article{Blume2018,
+  author  = {Blume, Jeffrey D. and {D'Agostino McGowan}, Lucy and Dupont, William D. and Greevy, Robert A.},
+  title   = {Second-generation $p$-values: Improved rigor, reproducibility, \& transparency in statistical analyses},
+  journal = {PLOS ONE},
+  year    = {2018},
+  volume  = {13},
+  number  = {3},
+  pages   = {e0188299},
+  doi     = {10.1371/journal.pone.0188299}
+}
+
+@article{Blume2019,
+  author  = {Blume, Jeffrey D. and Greevy, Robert A. and Welty, Valerie F. and Smith, Jeffrey R. and Dupont, William D.},
+  title   = {An introduction to second-generation $p$-values},
+  journal = {The American Statistician},
+  year    = {2019},
+  volume  = {73},
+  number  = {sup1},
+  pages   = {157--167},
+  doi     = {10.1080/00031305.2018.1537893}
+}
+
+@article{Lakens2020,
+  author  = {Lakens, Dani{\"e}l and Delacre, Marie},
+  title   = {Equivalence testing and the second generation $p$-value},
+  journal = {Meta-Psychology},
+  year    = {2020},
+  volume  = {4},
+  pages   = {MP.2018.933},
+  doi     = {10.15626/MP.2018.933}
+}
+
+@article{Campbell2018,
+  author  = {Campbell, Harlan and Gustafson, Paul},
+  title   = {Conditional equivalence testing: An alternative remedy for publication bias},
+  journal = {PLOS ONE},
+  year    = {2018},
+  volume  = {13},
+  number  = {4},
+  pages   = {e0195145},
+  doi     = {10.1371/journal.pone.0195145}
+}
+
+@misc{Koobs2026,
+  author       = {Koobs, S. and Koning, N. W.},
+  title        = {Equivalence testing with data-dependent and post-hoc equivalence margins},
+  howpublished = {arXiv preprint arXiv:2603.16213},
+  year         = {2026}
+}
+
+% ------------------------------------------------- Bayesian alternatives
+@article{Kruschke2018,
+  author  = {Kruschke, John K.},
+  title   = {Rejecting or accepting parameter values in Bayesian estimation},
+  journal = {Advances in Methods and Practices in Psychological Science},
+  year    = {2018},
+  volume  = {1},
+  number  = {2},
+  pages   = {270--280},
+  doi     = {10.1177/2515245918771304}
+}
+
+@misc{Kruschke2017blog,
+  author       = {Kruschke, John K.},
+  title        = {Equivalence testing (two one-sided test) and NHST compared with HDI and ROPE [Blog post]},
+  howpublished = {\emph{Doing Bayesian Data Analysis}},
+  year         = {2017},
+  note         = {\url{https://doingbayesiandataanalysis.blogspot.com/2017/02/equivalence-testing-two-one-sided-test.html}}
+}
+
+@article{Linde2023,
+  author  = {Linde, Maximilian and Tendeiro, Jorge N. and Selker, Ravi and Wagenmakers, Eric-Jan and {van Ravenzwaaij}, Don},
+  title   = {Decisions about equivalence: A comparison of TOST, HDI-ROPE, and the Bayes factor},
+  journal = {Psychological Methods},
+  year    = {2023},
+  volume  = {28},
+  number  = {3},
+  pages   = {740--755},
+  doi     = {10.1037/met0000402}
+}
+
+@article{Dienes2018,
+  author  = {Dienes, Zoltan and McLatchie, Neil},
+  title   = {Four reasons to prefer Bayesian analyses over significance testing},
+  journal = {Psychonomic Bulletin \& Review},
+  year    = {2018},
+  volume  = {25},
+  number  = {1},
+  pages   = {207--218},
+  doi     = {10.3758/s13423-017-1266-z}
+}
+
+% ------------------------------------------------- SPC, EAC construction, power
+@book{Montgomery2019,
+  author    = {Montgomery, Douglas C.},
+  title     = {Introduction to Statistical Quality Control},
+  edition   = {8th},
+  publisher = {Wiley},
+  year      = {2019}
+}
+
+@article{WangChow2017,
+  author  = {Wang, Tongrong and Chow, Shein-Chung},
+  title   = {On the establishment of equivalence acceptance criterion in analytical similarity assessment},
+  journal = {Journal of Biopharmaceutical Statistics},
+  year    = {2017},
+  volume  = {27},
+  number  = {2},
+  pages   = {206--212},
+  doi     = {10.1080/10543406.2016.1265539}
+}
+
+@article{Phillips1990,
+  author  = {Phillips, Kem F.},
+  title   = {Power of the two one-sided tests procedure in bioequivalence},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  year    = {1990},
+  volume  = {18},
+  number  = {2},
+  pages   = {137--144},
+  doi     = {10.1007/BF01063556}
+}
+
+% Distributional machinery underlying the exact TOST power integral; Phillips
+% applies it to bioequivalence. Verified against Crossref 2026-08-11.
+@article{Owen1965,
+  author  = {Owen, D. B.},
+  title   = {A special case of a bivariate non-central $t$-distribution},
+  journal = {Biometrika},
+  year    = {1965},
+  volume  = {52},
+  number  = {3--4},
+  pages   = {437--446},
+  doi     = {10.1093/biomet/52.3-4.437}
+}
+
+% Classical TOST sample-size determination. No DOI: the journal is not indexed
+% in Crossref. Verified against PubMed PMID 2004861 on 2026-08-11. Given names
+% are initials only, as recorded there.
+@article{Diletti1991,
+  author  = {Diletti, E. and Hauschke, D. and Steinijans, V. W.},
+  title   = {Sample size determination for bioequivalence assessment by means of confidence intervals},
+  journal = {International Journal of Clinical Pharmacology, Therapy, and Toxicology},
+  year    = {1991},
+  volume  = {29},
+  number  = {1},
+  pages   = {1--8}
+}
+
+@article{Zahel2022,
+  author  = {Zahel, Thomas},
+  title   = {A novel bootstrapping test for analytical biosimilarity},
+  journal = {The AAPS Journal},
+  year    = {2022},
+  volume  = {24},
+  number  = {6},
+  pages   = {112},
+  doi     = {10.1208/s12248-022-00749-3}
+}
+
+@misc{Fitzgerald2024,
+  author       = {Fitzgerald, John},
+  title        = {The need for equivalence testing in economics},
+  howpublished = {I4R Discussion Paper Series No.~125},
+  year         = {2024}
+}
+
+@article{Serlin1985,
+  author  = {Serlin, Ronald C. and Lapsley, Daniel K.},
+  title   = {Rationality in psychological research: The good-enough principle},
+  journal = {American Psychologist},
+  year    = {1985},
+  volume  = {40},
+  number  = {1},
+  pages   = {73--83},
+  doi     = {10.1037/0003-066X.40.1.73}
+}
+
+@book{Cohen1988,
+  author    = {Cohen, Jacob},
+  title     = {Statistical Power Analysis for the Behavioral Sciences},
+  edition   = {2nd},
+  publisher = {Lawrence Erlbaum Associates},
+  year      = {1988}
+}
+
+% ---- entries added for the closed-form companion paper (2026-11-04) ----
+@unpublished{Atindama2026ECR,
+  author = {Atindama, Emmanuel and Asfha, Huruy and Meng, Qing and Nagle, Padraic},
+  title  = {Equivalence Concordance Rate ({ECR}): A Framework for Comparing and Calibrating Equivalence Acceptance Criteria},
+  note   = {Manuscript submitted to \emph{Pharmaceutical Statistics}},
+  year   = {2026}
+}
+
+@article{WilsonHilferty1931,
+  author  = {Wilson, Edwin B. and Hilferty, Margaret M.},
+  title   = {The distribution of chi-square},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {1931},
+  volume  = {17},
+  number  = {12},
+  pages   = {684--688},
+  doi     = {10.1073/pnas.17.12.684}
+}
+
+@inproceedings{Moura2021Lean4,
+  author    = {{de Moura}, Leonardo and Ullrich, Sebastian},
+  title     = {The {Lean} 4 theorem prover and programming language},
+  booktitle = {Automated Deduction -- CADE 28},
+  pages     = {625--635},
+  publisher = {Springer},
+  organization = {Automated Deduction -- CADE 28 (Lecture Notes in Computer Science 12699)},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+@inproceedings{mathlib2020,
+  author    = {{The mathlib Community}},
+  title     = {The {Lean} mathematical library},
+  booktitle = {Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+  pages     = {367--381},
+  publisher = {ACM},
+  organization = {Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)},
+  year      = {2020},
+  doi       = {10.1145/3372885.3373824}
+}
+
+@book{Casella2002,
+  author    = {Casella, George and Berger, Roger L.},
+  title     = {Statistical Inference},
+  edition   = {2},
+  publisher = {Duxbury},
+  address   = {Pacific Grove, CA},
+  year      = {2002}
+}
