@@ -1,0 +1,46 @@
+{
+  "study_id": "26-0185",
+  "out_dir": "C:/path/to/scratch/p0185/out",
+
+  "stability": {
+    "data": "C:/path/to/standardized_stability_wide_no5C.csv",
+    "app_dir": "C:/Users/<you>/.../Stability/stability_app",
+    "time_col": "Timepoint_Month",
+    "batch_col": "Batch",
+    "poolable": ["Strength", "Column3"],
+    "nonpoolable": ["Storage_Condition", "Container"],
+    "zero_is_missing": ["Impurity-Degradants"],
+    "shelf_life": 24,
+    "alpha_pool": 0.05,
+    "batch_unit_mode": "nested",
+    "attributes": [
+      {"col": "Assay-(Drug-Product)", "tag": "assay",    "title": "Assay %",             "spec": "two.sided", "lsl": 90,   "usl": 110},
+      {"col": "Impurity-Degradants",  "tag": "impurity", "title": "Impurities %",        "spec": "upper",     "lsl": null, "usl": 1.5},
+      {"col": "Karl-Fischer",         "tag": "kf",       "title": "Karl-Fischer (WC) %", "spec": "upper",     "lsl": null, "usl": 6.0}
+    ],
+    "pretty": {"10-Dosage-Unit": "10-count", "60-Dosage-Unit": "60-count", "10-DU": "10-count", "60-DU": "60-count",
+               "95-cc-HDPE-Bottle": "HDPE Bottle", "PVC/Aclar-Clear-Blister": "PVC/Aclar Blister", "AMSKY-BLISTER-(HDPE)": "AMSKY Blister"},
+    "all_data_figure_for": ["Impurity-Degradants"],
+    "all_data_figure_group_cols": ["Batch", "Container", "Strength", "Column3"]
+  },
+
+  "dissolution": {
+    "data": "C:/path/to/standardized_dissolution_wide_no5C.csv",
+    "simdisso_file": "C:/Users/<you>/.../Dissolution - Sean/simdisso_fn -DPD Statistics.R",
+    "condition_col": "Condition",
+    "batch_col": "Batch",
+    "report_conditions": ["25C60RH", "30C75RH"],
+    "all_conditions": ["25C60RH", "30C75RH", "40C75RH"],
+    "condition_labels": {"25C60RH": "25°C / 60% RH", "30C75RH": "30°C / 75% RH", "40C75RH": "40°C / 75% RH"},
+    "combined_from": ["25C60RH", "30C75RH"],
+    "exclude": {"Column4": ["AMSKY-BLISTER-(HDPE)"]},
+    "tables": [
+      {"name": "T80_30", "Q": 80, "cols": ["30min"]},
+      {"name": "T85_30", "Q": 85, "cols": ["30min"]},
+      {"name": "T80_20_30", "Q": 80, "cols": ["20min", "30min"]}
+    ],
+    "simsiz": 100000, "ntabs": [6, 6, 12], "seed": 123456,
+    "plot": {"value_col": "30min", "Q": 80, "package_col": "Column4", "strength_col": "Strength", "dose_col": "Column3",
+             "strength_order": ["10-mg", "60-mg", "120-mg"]}
+  }
+}

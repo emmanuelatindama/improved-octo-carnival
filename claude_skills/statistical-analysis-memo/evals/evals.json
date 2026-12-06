@@ -1,0 +1,23 @@
+{
+  "skill_name": "statistical-analysis-memo",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "data1 = Z:\\Projects by Product\\Admilparant_LPA-1\\2026\\26-0185 LPA-1 (DP) Shelf-life - Continuous Process, 12M\\Analysis\\standardized_stability_wide_no5C_bottle_aclar.csv\ndata1 handling notes = use batch only as batch; nonpoolability factors = Storage_Condition and Container; poolability factors = Strength and Column3; report 25C/60%RH and 30C/75%RH; shelf life 24 months\napp1 = C:\\Users\\atindame\\OneDrive - Bristol Myers Squibb\\Documents\\Ongoing_projects\\Stability\\stability_app\nattributes1 = Assay-(Drug-Product)[90.0, 110.0], Impurity-Degradants[N/A, 1.5], Karl-Fischer[N/A, 6.0]\ndata2 = ...\\26-0185 ...\\Analysis\\standardized_dissolution_wide_no5C_bottle_aclar.csv\ndata2 handling notes = 80Q at 30 minutes; report 25C, 30C and Combined\napp2 = C:\\Users\\atindame\\OneDrive - Bristol Myers Squibb\\Documents\\Ongoing_projects\\Dissolution - Sean\\simdisso_fn -DPD Statistics.R\nparent = ...\\26-0185 ...\\26-0120 LPA-1 (DP) Shelf-life - Continuous Process_draft3.docx\nstudent = not available. create it in ...\\26-0185 ...\\Report",
+      "expected_output": "draft1 .docx + preview PDF + change log in the Report folder; Tables 5-8 filled from stab_summary (bottle KF split by strength and dosage, SSSI [ACX4118/60ct] for 25C bottle 120 mg assay), Table 9 dissolution 0.9845/0.9615/0.9735 stage I, poolability Table 10 with † footnote, DATE highlighted + comment, conclusions say 24 months supported at 25C and 30C.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "repeat the same analysis using the 26-0183 stability and dissolution CSVs (60mg & 120mg Aclar blister, CM). parent: 26-0166 draft2 (initial specification-limit memo). student: not available, create it in the 26-0183 Report folder. nonpoolability factors are Storage_condition and container, poolability factors are strength and dosage (Column3). spec limits not available (app proposes them); assay two-sided, KF and impurities one-sided upper; do not analyze nitrosamine; shelf-life 24 months; use simdisso for dissolution (85Q@30, 80Q@20&30, 75Q@20).",
+      "expected_output": "Specification-limit family memo: proposed LSL/USL columns, degradation column, '0.00**' convention, three dissolution tables incl. 40C and Combined, plots table filled, raw-data appendix regenerated, change log.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I updated the 26-0185 stability and dissolution data to contain only bottle and aclar blister (…_bottle_aclar.csv). redo the analysis for the draft1 memo in the Report folder to ensure what you did previously coincides with the correct results from the new data; otherwise update it.",
+      "expected_output": "Re-run into a separate folder, column-by-column comparison reported (identical), no memo rebuild; Analysis output refreshed with a README describing the comparison.",
+      "files": []
+    }
+  ]
+}
